@@ -20,14 +20,22 @@ Una página para encontrar películas y series en DVD que prestan gratis las bib
 
 No es una página oficial de la Comunidad de Madrid y puede tener algún error.
 
+## Direcciones
+
+| Qué es | Dirección |
+| --- | --- |
+| La página | https://pelis-biblioteca.github.io |
+| La guía fácil | https://pelis-biblioteca.github.io/guia.pdf |
+| Este README y todos los archivos | https://github.com/pelis-biblioteca/pelis-biblioteca.github.io |
+
 ## Archivos
 
 | Archivo | Qué es |
 | --- | --- |
-| `index.html` | La página |
-| `pelis.json` | Los datos |
-| `portada.png` | La imagen que sale al compartir el enlace |
-| `guia.pdf` | La guía fácil |
+| [`index.html`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/index.html) | La página |
+| [`pelis.json`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/pelis.json) | Los datos |
+| [`portada.png`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/portada.png) | La imagen que sale al compartir el enlace |
+| [`guia.pdf`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/guia.pdf) | La guía fácil |
 
 ## In English
 
