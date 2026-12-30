@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pelis de la biblioteca</title>
+<meta name="claude:search" content="Buscador de películas y series en DVD que se pueden pedir prestadas en las bibliotecas públicas de la Comunidad de Madrid. Tres casillas con lista desplegable (artista, género y título) que se acotan entre sí; se guarda una lista propia y se abre la ficha para ver qué biblioteca tiene cada una. Parece la estantería de un videoclub.">
+<meta name="description" content="Busca por actor, director o género y mira en qué biblioteca de Madrid está. Gratis, con el carné.">
+<meta property="og:type" content="website"><meta property="og:url" content="https://pelis-biblioteca.github.io/"><meta property="og:image" content="https://pelis-biblioteca.github.io/portada.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b3122b'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23fff'/%3E%3C/svg%3E">
+<meta property="og:title" content="¿Qué peli te apetece?"><meta property="og:description" content="Películas en DVD para llevarte gratis de las bibliotecas de Madrid. Busca por actor o por género.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<style>
+/* Videoclub: una banda roja y estantes de lomos de colores, uno por género */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1012);--ink:light-dark(#24110f,#fbeeea);--sub:light-dark(#6b4c48,#cbb0aa);--rojo:light-dark(#b3122b,#8e0f23);--raya:light-dark(#ecd9d4,#43292b);--suave:light-dark(#fff1ec,#2a191b);--azul:light-dark(#1d3fd1,#a9bcff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.an{max-width:860px;margin:auto;padding-inline:16px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--rojo);color:#fff;padding:22px 0 20px}h1{font-size:clamp(30px,7.6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}header p{margin:0 0 14px;max-width:52ch}
+.cs{display:grid;gap:12px}@media(min-width:720px){.cs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
+.cb{position:relative}.cb label{display:block;font-weight:700;margin-bottom:4px}.cb input{width:100%;height:52px;border:0;border-radius:10px;padding:0 48px 0 14px;font-size:17px;background:#fff;color:#24110f}.cb input::placeholder{color:#7a5d58}
+.cb .fl{position:absolute;right:0;bottom:0;width:48px;height:52px;border:0;background:none;color:#8e0f23}.cb .fl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5}
+.cb ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;max-height:min(46vh,380px);overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:0 10px 30px #0006;overscroll-behavior:contain}
+.cb li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:4px 10px;border-radius:7px;cursor:pointer}.cb li span{color:var(--sub);font-size:15px;flex:none}.cb li[aria-selected=true]{background:var(--suave);outline:2px solid var(--azul)}@media(hover:hover){.cb li[role=option]:hover{background:var(--suave)}}.cb li.no{color:var(--sub);cursor:default}
+.cb li.hd{min-height:36px;font-weight:700;color:var(--sub);font-size:15px;cursor:default}.cb li.le{position:sticky;top:-4px;z-index:1;display:flex;justify-content:flex-start;gap:2px;overflow-x:auto;background:var(--bg);padding:4px 0;margin:-4px 0 0;border-radius:0;border-bottom:1px solid var(--raya);cursor:default}.cb li.le button{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--azul);font-weight:700;font-size:18px}
+#sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:14px}#sel button{border:0;background:#fff;color:#8e0f23;border-radius:22px;min-height:44px;padding:0 14px;font-weight:600}#sel .l{background:none;color:#fff;text-decoration:underline;padding-inline:6px}
+#sel .gr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:2px solid #ffffff80;border-radius:28px;padding:4px}#sel .op{background:none;border:2px dashed #fff;color:#fff;min-width:44px;padding:0 10px;font-size:19px}
+#fr{margin:12px 0 0;font-size:18px;font-weight:600;max-width:none}#ir{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:10px;background:#fff;color:#8e0f23;font-weight:700}@media(min-width:720px){#ir{display:none}}header details{margin-top:12px}header summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;font-weight:600}header details ul{margin:0;padding-left:20px}header details li{margin-bottom:8px;max-width:60ch}
+</style>
+<header><div class="an"><h1>¿Qué peli te apetece?</h1><p>Películas en DVD para llevarte gratis de las bibliotecas de Madrid. Elige de una lista o escribe unas letras. Puedes combinarlas.</p>
+<div class="cs"><div class="cb" id="ca"><label for="ia">Artista</label><input id="ia" role="combobox" aria-expanded="false" aria-controls="la" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Todos los artistas"><button class="fl" tabindex="-1" aria-label="Ver la lista: Artista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><ul id="la" role="listbox" aria-label="Artista" hidden></ul></div><div class="cb" id="cg"><label for="ig">Género</label><input id="ig" role="combobox" aria-expanded="false" aria-controls="lg" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Todos los géneros"><button class="fl" tabindex="-1" aria-label="Ver la lista: Género"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><ul id="lg" role="listbox" aria-label="Género" hidden></ul></div><div class="cb" id="ct"><label for="it">Título</label><input id="it" role="combobox" aria-expanded="false" aria-controls="lt" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Todos los títulos"><button class="fl" tabindex="-1" aria-label="Ver la lista: Título"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><ul id="lt" role="listbox" aria-label="Título" hidden></ul></div></div>
+<div id="sel" hidden></div><p id="fr" aria-live="polite" hidden></p><button id="ir" hidden></button>
+<details><summary>¿Cómo se combinan? La «y» y la «o»</summary><ul>
+<li><b>«o»: vale cualquiera.</b> Bill Murray <b>o</b> Adam Sandler: películas de uno, del otro o de los dos. Salen más.</li>
+<li><b>«y»: tienen que cumplirse las dos cosas.</b> Comedia <b>y</b> Romántica: solo las que son ambas. Salen menos.</li>
+<li><b>El orden:</b> primero se junta lo de cada casilla (lo que va dentro del mismo recuadro) y después se cruzan las casillas. Comedia <b>y</b> (Bill Murray <b>o</b> Adam Sandler) son comedias de cualquiera de los dos.</li>
+<li><b>Para cambiarlas,</b> toca la «y» o la «o» que aparece entre lo que has elegido.</li></ul></details></div></header>
+<style>
+nav{border-bottom:1px solid var(--raya)}nav .an{display:flex;gap:4px}nav button{background:none;border:0;border-bottom:4px solid transparent;min-height:52px;padding:0 12px;font-weight:600;color:var(--sub)}nav button[aria-pressed=true]{color:var(--ink);border-color:var(--rojo)}
+#cu{margin:18px 0 6px;font-size:20px;font-weight:700}#ay2{margin:0 0 8px;color:var(--sub)}
+</style>
+<nav><div class="an" id="tabs"><button data-t="p" aria-pressed="true">Películas</button><button data-t="s" aria-pressed="false">Series</button><button data-t="m" aria-pressed="false">Mi lista</button></div></nav>
+<main class="an"><p id="cu" aria-live="polite">Cargando las películas…</p><p id="ay2"></p>
+<style>
+#li{list-style:none;margin:0;padding:0}#li li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--raya);align-items:start}
+#li .lomo{grid-row:1/4;align-self:stretch;border-radius:3px;background:linear-gradient(90deg,var(--c) 70%,color-mix(in srgb,var(--c),#000 25%) 70%)}#li h2{font-size:20px;line-height:1.2;margin:0}#li p{margin:3px 0 0;color:var(--sub);font-size:16px}
+#li .pie{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#li a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--rojo);color:#fff;font-weight:600;text-decoration:none}
+#li a.url{grid-column:2/4;display:block;min-height:0;padding:4px 0;background:none;color:var(--azul);font-weight:400;font-size:14px;overflow-wrap:anywhere;text-decoration:underline}
+#li .co{background:none;border:0;width:44px;height:44px;margin:-8px -8px 0 0}#li .co svg{width:26px;height:26px;fill:none;stroke:var(--rojo);stroke-width:2}#li .co[aria-pressed=true] svg{fill:var(--rojo)}
+.mas{display:block;width:100%;min-height:52px;margin:16px 0;border:1.5px solid var(--rojo);background:none;border-radius:10px;font-weight:600}
+</style>
+<ul id="li"></ul><button class="mas" id="mas" hidden>Ver más</button><button class="mas" id="dif" hidden></button><button class="mas" id="cop" hidden>Copiar mi lista para enviarla</button></main>
+<style>
+section{background:var(--suave);margin-top:36px;padding:32px 0 40px}section h2{font-size:28px;margin:0 0 12px;line-height:1.1}dl{display:grid;gap:14px;margin:0}dt{font-weight:700}dd{margin:0}@media(min-width:640px){dl{grid-template-columns:1fr 1fr}}section a{color:var(--azul)}footer{padding:20px 0 40px;color:var(--sub);font-size:15px}
+</style>
+<section><div class="an"><h2>¿Y cómo me la llevo?</h2><dl>
+<div><dt>Mira dónde está</dt><dd>«Ver bibliotecas» abre la ficha en gestiona3.madrid.org, la web oficial del catálogo de la Comunidad de Madrid. Baja hasta «Ejemplares» y activa «Ver disponibles»: salen por orden alfabético de municipio.</dd></div>
+<div><dt>Pídela con tu carné</dt><dd>El carné es gratis. Se hace en cualquier biblioteca pública con DNI, NIE o pasaporte, o <a href="https://www.comunidad.madrid/portal-lector/solicita-tu-carne">por internet</a>.</dd></div>
+<div><dt>Si está prestada</dt><dd>Se puede reservar en el mostrador, o en la ficha con «Identifícame».</dd></div>
+<div><dt>Si te pilla lejos</dt><dd>Pregunta en tu biblioteca por el «Préstamo Intercentros»: la piden a otra por ti.</dd></div></dl></div></section>
+<footer><div class="an">Lista preparada por Jose-Julio con datos del catálogo de las bibliotecas públicas de la Comunidad de Madrid, consultado del 28 al 30/12/2026. No es una página oficial y puede tener algún error. Tu lista se guarda solo en este dispositivo.</div></footer>
+<script>
+{
+const $=i=>document.getElementById(i),N=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const FICHA='https://gestiona3.madrid.org/biblio_publicas/cgi-bin/abnetopac?TITN=';
+let D,T='p',per=new Set(),gen=new Set(),tit=null,op={a:'o',g:'o',e:'y'},n=30,conDif=false,mia=new Set();
+// Puede fallar en navegación privada: la página funciona igual, solo que no recuerda la lista
+try{mia=new Set(JSON.parse(localStorage.getItem('mia')||'[]'))}catch(e){}
+const guarda=()=>{try{localStorage.setItem('mia',JSON.stringify([...mia]))}catch(e){}};
+const CO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.3-8.5 11.3Z"/></svg>';
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const color=f=>{for(const g of f.g)if(gen.has(g))return D.g[g][1];return f.g.length?D.g[f.g[0]][1]:'#8a7a76'};
+const mil=x=>x.toLocaleString('es-ES',{useGrouping:'always'});
+// op.a y op.g: cómo se junta lo de cada casilla; op.e: cómo se cruzan las dos casillas. Primero lo de dentro, después lo de fuera
+const grupo=(v,sel,o)=>o=='y'?[...sel].every(x=>v.includes(x)):[...sel].some(x=>v.includes(x));
+const cruza=(a,g)=>a==null?g==null||g:g==null?a:op.e=='y'?a&&g:a||g;
+const pasa=f=>cruza(per.size?grupo(f.w,per,op.a):null,gen.size?grupo(f.g,gen,op.g):null);
+const base=()=>T=='s'?D.s:D.p;
+const libre=()=>!per.size&&!gen.size&&tit==null&&T=='p';
+function lista(){
+ if(T=='m')return[...D.p,...D.s].filter(f=>mia.has(f.i));
+ if(tit!=null)return base().filter(f=>f.i==tit);
+ if(libre())return D.p.filter(f=>f.o).sort((a,b)=>a.z-b.z);
+ const nota=f=>f.w.filter(p=>per.has(p)).length*2+f.g.filter(g=>gen.has(g)).length;
+ return base().filter(pasa).map(f=>[nota(f),f]).sort((a,b)=>b[0]-a[0]||b[1].b-a[1].b).map(x=>x[1])}
+function pinta(){
+ let L=lista();const todas=L.length,lib=libre(),dif=T=='m'?0:L.filter(f=>f.b<5).length,facil=L.length-dif,corta=L.length<=40;
+ if(!conDif&&T!='m'&&facil&&!corta)L=L.filter(f=>f.b>=5);
+ const que=T=='s'?['serie','series']:['película','películas'];
+ $('cu').textContent=T=='m'?(L.length?'Tu lista: '+L.length:'Tu lista está vacía'):lib?'Para empezar, unas muy conocidas':todas?mil(todas)+' '+que[todas==1?0:1]:'No hay ninguna con esa combinación';
+ $('ay2').textContent=T=='m'?(L.length?'':'Toca el corazón de las que te gusten y aparecerán aquí.'):lib?'Hay '+mil(D.p.length)+' en total: elige arriba lo que te apetezca.':L.length<todas?'Aquí, las '+mil(L.length)+' más fáciles de encontrar. Las demás, al final.':L.length>1?'Primero, las que están en más bibliotecas.':L.length?'':op.a=='y'&&per.size>1||op.g=='y'&&gen.size>1?'Prueba a tocar la «y» para cambiarla por «o», o quita algo.':'Quita algo de lo elegido.';
+ $('li').replaceChildren(...L.slice(0,n).map(f=>{const li=el('li');li.style.setProperty('--c',color(f));li.append(el('div','lomo'));const d=el('div');d.append(el('h2',0,f.t));
+  if(f.w.length)d.append(el('p',0,'Con '+[...f.w].sort((a,b)=>per.has(b)-per.has(a)).slice(0,4).map(p=>D.n[p]).join(', ')));if(f.g.length)d.append(el('p',0,f.g.slice(0,3).map(g=>D.g[g][0]).join(' · ')));
+  const c=el('button','co');c.innerHTML=CO;c.setAttribute('aria-pressed',mia.has(f.i));c.setAttribute('aria-label','Guardar '+f.t+' en mi lista');c.onclick=()=>{mia.has(f.i)?mia.delete(f.i):mia.add(f.i);guarda();c.setAttribute('aria-pressed',mia.has(f.i));tabs();if(T=='m')pinta()};
+  const p=el('div','pie'),a=el('a',0,'Ver bibliotecas');a.href=FICHA+f.i;a.target='_blank';a.rel='noopener';p.append(a,el('span',0,f.b==1?'Solo en 1 biblioteca':'En '+f.b+' bibliotecas'));
+  const u=el('a','url',FICHA.replace('https://','')+f.i);u.href=a.href;u.target='_blank';u.rel='noopener';li.append(d,c,p,u);return li}));
+ $('mas').hidden=L.length<=n;$('dif').hidden=corta||conDif||!dif||!facil||lib;$('dif').textContent='Ver también '+mil(dif)+' más difíciles de encontrar';
+ $('cop').hidden=T!='m'||!L.length;$('cop').textContent='Copiar mi lista para enviarla';
+ const s=$('sel'),ver=T!='m'&&(per.size||gen.size||tit!=null);s.hidden=!ver;
+ const quita=(t,q)=>{const b=el('button',0,t+' ×');b.setAttribute('aria-label','Quitar '+t);b.onclick=()=>{q();otra()};return b};
+ const oper=k=>{const b=el('button','op',op[k]);b.setAttribute('aria-label','Ahora es «'+op[k]+'». Cambiar a «'+(op[k]=='y'?'o':'y')+'»');b.onclick=()=>{op[k]=op[k]=='y'?'o':'y';otra();s.querySelector('[data-k='+k+']')?.focus()};b.dataset.k=k;return b};
+ const caja=(S,k,nom)=>{const d=el('div','gr');[...S].forEach((x,i)=>{if(i)d.append(oper(k));d.append(quita(nom(x),()=>S.delete(x)))});return d};
+ s.replaceChildren();if(tit!=null)s.append(quita(base().find(f=>f.i==tit)?.t||'Título',()=>tit=null));
+ if(gen.size)s.append(caja(gen,'g',g=>D.g[g][0]));if(gen.size&&per.size)s.append(oper('e'));if(per.size)s.append(caja(per,'a',p=>D.n[p]));
+ if(per.size+gen.size>1){const b=el('button','l','Empezar de nuevo');b.onclick=()=>{limpia();otra()};s.append(b)}
+ $('ir').hidden=!ver||!todas;$('ir').textContent=todas==1?'Ver el resultado':'Ver las '+mil(todas)+' '+que[1];
+ // La misma búsqueda dicha con palabras, para comprobar de un vistazo que es lo que se quería
+ const une=(S,o,nom)=>[...S].map(nom).join(' '+o+' '),G=une(gen,op.g,g=>D.g[g][0]),A=une(per,op.a,p=>D.n[p]);
+ $('fr').hidden=!ver||per.size+gen.size<2;$('fr').textContent='Buscas: '+(G&&A?G+(op.e=='y'?', con ':', o bien cualquiera con ')+A:G||'con '+A)+'.'}
+const limpia=()=>{per.clear();gen.clear();tit=null;op={a:'o',g:'o',e:'y'}};
+const otra=()=>{n=30;conDif=false;pinta()};
+const tabs=()=>{for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t==T);$('tabs').children[2].textContent='Mi lista'+(mia.size?' ('+mia.size+')':'')};
+// Las listas se acotan entre sí: cada una solo ofrece lo que da resultado con lo ya elegido en las otras
+const cuenta=(c,k)=>{const m=new Map(),mio=k=='a'?per:gen,otro=k=='a'?gen:per,co=k=='a'?'g':'w',ko=k=='a'?'g':'a';
+ for(const f of base()){if(op.e=='y'&&otro.size&&!grupo(f[co],otro,op[ko]))continue;if(op[k]=='y'&&mio.size&&!grupo(f[c],mio,'y'))continue;for(const x of f[c])m.set(x,(m.get(x)||0)+1)}return m};
+const casa=(k,q)=>!q||k.startsWith(q)||k.split(/[ ,.:(¿¡"-]+/).some((w,i,a)=>a.slice(i).join(' ').startsWith(q));
+const OP={
+ a:q=>{const m=cuenta('w','a');return D.oa.filter(i=>m.has(i)&&!per.has(i)&&casa(D.nk[i],q)).sort((i,j)=>q?D.nk[j].startsWith(q)-D.nk[i].startsWith(q):0).map(i=>[D.n[i],m.get(i),()=>{tit=null;per.add(i)}])},
+ g:q=>{const m=cuenta('g','g');return D.g.map((g,i)=>[g[0],m.get(i),()=>{tit=null;gen.add(i)},i]).filter(x=>x[1]&&!gen.has(x[3])&&casa(N(x[0]),q)).sort((a,b)=>a[0].localeCompare(b[0],'es'))},
+ t:q=>base().filter(f=>pasa(f)&&casa(f.k,q)).sort((a,b)=>q?b.k.startsWith(q)-a.k.startsWith(q)||(a.l<b.l?-1:1):a.l<b.l?-1:1).map(f=>[f.t,'',()=>{limpia();tit=f.i},f.o||f.b>=30])};
+// Sin nada escrito, la mayoría se quedaría en la «A»: delante van unas propuestas que cambian cada vez, y el abecedario para saltar
+const ideas=(k,R)=>{if(k=='g'||R.length<25)return R;
+ const buenas=k=='a'?[...R].sort((a,b)=>b[1]-a[1]).slice(0,Math.max(12,R.length*.25|0)):(x=>x.length>9?x:R)(R.filter(r=>r[3]));
+ const al=buenas.map(r=>[Math.random(),r]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]);
+ return[['Unas ideas al azar'],...al,['De la A a la Z'],...R]};
+for(const k of 'agt'){const I=$('i'+k),U=$('l'+k);let R=[],ver=0,act=-1;
+ const cierra=()=>{U.hidden=true;I.setAttribute('aria-expanded','false');I.removeAttribute('aria-activedescendant');I.value=''};
+ const pon=()=>{const f=document.createDocumentFragment();R.slice(ver,ver+80).forEach((r,j)=>{const li=el('li',r[2]?0:'hd',r[0]);li.id=k+(ver+j);if(!r[2]){li.setAttribute('role','presentation');f.append(li);return}li.setAttribute('role','option');li.setAttribute('aria-selected','false');if(r[1]!=='')li.append(el('span',0,mil(r[1])));li.onmousedown=e=>e.preventDefault();li.onclick=()=>elige(r);f.append(li)});ver+=80;U.append(f)};
+ const elige=r=>{r[2]();cierra();I.blur();otra()};
+ const letras=()=>{const li=el('li','le');li.setAttribute('role','presentation');for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const b=el('button',0,c);b.type='button';b.tabIndex=-1;b.setAttribute('aria-label','Los que empiezan por '+c);b.onmousedown=e=>e.preventDefault();b.onclick=()=>{I.value=c;abre()};li.append(b)}return li};
+ const abre=()=>{if(!D)return;if(T=='m'){T='p';tabs();otra()}const q=N(I.value.trim());R=OP[k](q);const larga=R.length;if(!q)R=ideas(k,R);ver=0;act=-1;U.replaceChildren();if(!q&&k!='g'&&larga>=25)U.append(letras());R.length?pon():U.append(el('li','no','No está en la lista'));U.scrollTop=0;U.hidden=false;I.setAttribute('aria-expanded','true')};
+ // Las listas largas se pintan por tramos, para que el móvil no se atasque
+ U.onscroll=()=>{if(ver<R.length&&U.scrollTop+U.clientHeight>U.scrollHeight-300)pon()};
+ I.onfocus=abre;I.oninput=abre;I.onclick=()=>{if(U.hidden)abre()};I.onblur=()=>setTimeout(()=>{if(document.activeElement!=I)cierra()},150);
+ U.previousElementSibling.onmousedown=e=>{e.preventDefault();U.hidden?(I.focus(),abre()):(cierra(),I.blur())};
+ I.onkeydown=e=>{if(e.key=='Escape'){cierra();return}if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(U.hidden)abre();const d=e.key=='ArrowDown'?1:-1;let z=act+d;while(R[z]&&!R[z][2])z+=d;if(R[z])act=z;if(act>=ver)pon();U.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');const x=$(k+act);if(x){x.setAttribute('aria-selected','true');x.scrollIntoView({block:'nearest'});I.setAttribute('aria-activedescendant',x.id)}}
+  if(e.key=='Enter'&&R.length&&!U.hidden){e.preventDefault();if(act>=0||I.value.trim())elige(R[Math.max(0,act)])}}}
+$('ir').onclick=()=>$('cu').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+$('mas').onclick=()=>{n+=30;pinta()};$('dif').onclick=()=>{conDif=true;pinta()};
+$('tabs').onclick=e=>{if(e.target.dataset.t){T=e.target.dataset.t;tit=null;tabs();otra()}};
+$('cop').onclick=async()=>{const x='Pelis que quiero ver:\n'+lista().map(f=>'- '+f.t+': '+FICHA+f.i).join('\n');try{await navigator.clipboard.writeText(x);$('cop').textContent='Copiada. Ya puedes pegarla en un mensaje'}catch(e){$('cop').textContent='No he podido copiarla en este navegador'}};
+fetch('pelis.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(A=>{
+ const f=r=>{const k=N(r[0]);return{t:r[0],i:r[1],b:r[2],w:r[3],g:r[4],o:r[5],k,l:k.replace(/^[^a-z0-9]+/,'').replace(/^(el|la|los|las|un|una|the) /,'').replace(/^[^a-z0-9]+/,'').replace(/^(?=\d)/,'~'),z:Math.random()}};
+ D={n:A[0].personas,g:A[0].generos,p:[],s:[]};D.nk=D.n.map(N);D.oa=D.n.map((_,i)=>i);for(const r of A.slice(1))D[r[6]?'s':'p'].push(f(r));
+ tabs();pinta()}).catch(()=>{$('cu').textContent='No se ha podido cargar la lista. Recarga la página.'});
+}
+</script></body></html>
