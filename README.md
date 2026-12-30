@@ -12,6 +12,12 @@ Una página para encontrar películas y series en DVD que prestan gratis las bib
 2. Combínalos si quieres afinar: por ejemplo, Arnold Schwarzenegger y Comedia.
 3. Toca «Ver bibliotecas» para ver en el catálogo oficial dónde está y si está disponible.
 
+## Si ves un error
+
+Toca «Avisar de un error» en la película, o «Avísanos» al final de la página. No hace falta tener cuenta.
+
+Lo que escribas se guarda en tu dispositivo. También puedes guardarlo como texto, retocarlo y volver a abrirlo. Los avisos se revisan de vez en cuando y no se contestan.
+
 ## Qué hay
 
 - 13.250 películas y 513 series, buscadas a partir de 1.179 personas del cine. No es el catálogo completo.

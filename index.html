@@ -241,7 +241,7 @@ nav button[aria-pressed=true] { color: var(--texto); border-color: var(--rojo); 
   border-bottom: 1px solid var(--raya);
 }
 #resultados .lomo {
-  grid-row: 1 / 4;
+  grid-row: 1 / 5;
   align-self: stretch;
   border-radius: 3px;
   /* --color lo pone el programa, según el género de cada película */
@@ -271,6 +271,19 @@ nav button[aria-pressed=true] { color: var(--texto); border-color: var(--rojo); 
   overflow-wrap: anywhere;
   text-decoration: underline;
 }
+/* Con borde y no como un enlace más: en las pruebas pasaba desapercibido */
+#resultados .avisar {
+  grid-column: 2 / 4;
+  justify-self: start;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 0 14px;
+  border: 1.5px solid var(--rojo);
+  border-radius: 10px;
+  background: none;
+  font-size: 16px;
+  font-weight: 600;
+}
 #resultados .corazon { width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; background: none; }
 #resultados .corazon svg { width: 26px; height: 26px; fill: none; stroke: var(--rojo); stroke-width: 2; }
 #resultados .corazon[aria-pressed=true] svg { fill: var(--rojo); }
@@ -285,6 +298,74 @@ nav button[aria-pressed=true] { color: var(--texto); border-color: var(--rojo); 
   font-weight: 600;
 }
 
+/* --- Recuadro para avisar de un error --- */
+dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 20px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--fondo);
+  color: var(--texto);
+}
+dialog::backdrop { background: #000a; }
+dialog h2 { font-size: 26px; line-height: 1.1; margin: 0 0 4px; }
+dialog p { margin: 0 0 14px; }
+dialog label { display: block; font-weight: 700; margin-bottom: 4px; }
+dialog small { display: block; margin: -10px 0 14px; color: var(--texto-suave); font-size: 15px; }
+dialog select, dialog textarea, dialog input[type=text] {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--texto-suave);
+  border-radius: 10px;
+  background: var(--fondo);
+  color: var(--texto);
+  font: inherit;
+}
+dialog textarea { min-height: 110px; resize: vertical; }
+dialog .cabecera { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+dialog .cabecera button {
+  flex: none;
+  min-height: 44px;
+  margin-top: -8px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--azul);
+  text-decoration: underline;
+}
+/* A pantalla completa, todo el sitio que sobra es para escribir */
+dialog.ampliado { width: 100vw; max-width: none; height: 100dvh; max-height: none; border-radius: 0; }
+dialog.ampliado form { display: flex; flex-direction: column; min-height: 100%; }
+dialog.ampliado .zona-comentario { display: flex; flex-direction: column; flex: 1 0 280px; }
+dialog.ampliado textarea { flex: 1; }
+/* En el ordenador, el comentario a la izquierda, de arriba abajo, y lo demás a la derecha:
+   así caben los mil caracteres a la vista, sin tener que desplazarse */
+@media (min-width: 900px) {
+  dialog.ampliado form {
+    display: grid;
+    grid-template: auto auto auto auto 1fr / minmax(0, 1fr) 380px;
+    gap: 0 28px;
+  }
+  dialog.ampliado .cabecera, dialog.ampliado #aviso-pelicula { grid-column: 1 / 3; }
+  dialog.ampliado .zona-comentario { grid-area: 3 / 1 / 6 / 2; }
+}
+dialog .botones { display: flex; flex-wrap: wrap; gap: 8px; }
+dialog .botones button {
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1.5px solid var(--rojo);
+  border-radius: 10px;
+  background: none;
+  font-weight: 600;
+}
+dialog .consejo { margin: 12px 0 0; color: var(--texto-suave); font-size: 15px; }
+dialog .botones .principal { flex: 1 0 100%; background: var(--rojo); color: #fff; }
+
 /* --- Cómo llevársela y pie de página --- */
 section { margin-top: 36px; padding: 32px 0 40px; background: var(--fondo-suave); }
 section h2 { font-size: 28px; line-height: 1.1; margin: 0 0 12px; }
@@ -296,6 +377,7 @@ dd { margin: 0; }
 }
 footer { padding: 20px 0 40px; color: var(--texto-suave); font-size: 15px; }
 footer p { margin: 0 0 12px; }
+footer button { min-height: 44px; padding: 0; border: 0; background: none; color: var(--azul); text-decoration: underline; }
 section a, footer a { color: var(--azul); }
 </style>
 </head>
@@ -405,8 +487,51 @@ section a, footer a { color: var(--azul); }
   </div>
 </section>
 
+<!-- Se abre desde «Avisar de un error». Lo que se escribe aquí no sale del dispositivo hasta pulsar «Continuar» -->
+<dialog id="aviso" aria-labelledby="aviso-rotulo">
+  <form id="aviso-formulario">
+    <div class="cabecera">
+      <h2 id="aviso-rotulo">Avisar de un error</h2>
+      <button type="button" id="aviso-ampliar">Ampliar</button>
+    </div>
+    <p id="aviso-pelicula"></p>
+
+    <div>
+      <label for="aviso-tipo">¿Qué le pasa?</label>
+      <select id="aviso-tipo" required></select>
+    </div>
+
+    <div class="zona-comentario">
+      <label for="aviso-comentario">Cuéntalo, si quieres</label>
+      <textarea id="aviso-comentario" aria-describedby="aviso-cuenta"></textarea>
+      <small id="aviso-cuenta"></small>
+    </div>
+
+    <div>
+      <label for="aviso-nombre">Tu nombre o apodo, si quieres que te demos las gracias</label>
+      <input type="text" id="aviso-nombre" autocomplete="off">
+      <small>Se verá en la página. En blanco, tu aviso es anónimo.</small>
+    </div>
+
+    <div>
+      <p id="aviso-estado" aria-live="polite"></p>
+      <p>Al continuar se abre un formulario de Google con todo ya puesto. <b>Pulsa allí «Enviar» para que nos llegue.</b></p>
+      <div class="botones">
+        <button class="principal">Continuar</button>
+        <button type="button" id="aviso-guardar">Guardar en texto</button>
+        <button type="button" id="aviso-abrir">Abrir un texto guardado</button>
+        <button type="button" id="aviso-borrar">Borrar lo escrito</button>
+        <button type="button" id="aviso-cerrar">Cerrar</button>
+      </div>
+      <p class="consejo">Si guardas el aviso en texto, puedes retocarlo con el Bloc de notas y volver a abrirlo aquí.</p>
+    </div>
+    <input type="file" id="aviso-archivo" accept=".txt,text/plain" hidden>
+  </form>
+</dialog>
+
 <footer>
   <div class="ancho">
+    <p>¿Falta una película o has visto otro error? <button id="avisar-en-general">Avísanos</button></p>
     <p><a href="https://pelis-biblioteca.github.io/guia.pdf">Guía fácil en una página (PDF)</a></p>
     Lista preparada por Jose-Julio con datos del catálogo de las bibliotecas públicas de la Comunidad de Madrid, consultado del 28 al 30/12/2026. No es una página oficial y puede tener algún error. Tu lista se guarda solo en este dispositivo.
   </div>
@@ -430,7 +555,8 @@ section a, footer a { color: var(--azul); }
      5. Pintar
      6. Casillas con lista
      7. Botones
-     8. Carga de los datos
+     8. Avisos de errores
+     9. Carga de los datos
    ============================================================ */
 
 
@@ -445,6 +571,10 @@ const MINIMO_PARA_PROPONER = 25;          // con menos opciones no hacen falta i
 const IDEAS_AL_AZAR = 6;
 const COLOR_SIN_GENERO = '#8a7a76';
 const CLAVE_MI_LISTA = 'mia';             // si se cambia, la gente pierde la lista que ya tenía guardada
+const CLAVE_AVISOS = 'avisos';            // lo mismo, con los avisos a medio escribir
+const LETRAS_DEL_COMENTARIO = 1000;       // viaja dentro de una dirección, y las muy largas fallan
+const LETRAS_DEL_NOMBRE = 60;
+const TAMANO_MAXIMO_DEL_TEXTO = 20000;    // en bytes: de sobra para un aviso
 
 
 /* ---------- 2. Estado: todo lo que la persona ha elegido ---------- */
@@ -466,7 +596,7 @@ const estado = {
   miLista: leerMiLista(),      // números de ficha
 };
 
-// Se rellena en el apartado 8. Mientras sea null, la página está cargando
+// Se rellena en el apartado 9. Mientras sea null, la página está cargando
 let datos = null;
 
 
@@ -679,8 +809,16 @@ function crearResultado(peli) {
     crearCorazon(peli),
     pie,
     crearEnlace('direccion', direccion.replace('https://', ''), direccion),
+    crearBotonDeAvisar(peli),
   );
   return resultado;
+}
+
+function crearBotonDeAvisar(peli) {
+  const boton = crear('button', 'avisar', 'Avisar de un error');
+  boton.setAttribute('aria-label', 'Avisar de un error en ' + peli.titulo);
+  boton.onclick = () => abrirAviso(peli);
+  return boton;
 }
 
 const DIBUJO_CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.3-8.5 11.3Z"/></svg>';
@@ -1038,7 +1176,229 @@ porId('copiar-lista').onclick = async () => {
 };
 
 
-/* ---------- 8. Carga de los datos ---------- */
+/* ---------- 8. Avisos de errores ----------
+   El aviso se escribe aquí y no en el formulario de Google, para que nadie pierda lo escrito:
+   se guarda solo en el dispositivo, se puede bajar como texto, retocar con el Bloc de notas y volver a abrir.
+   «Continuar» abre el formulario ya relleno; allí se pulsa «Enviar» y el aviso queda en una hoja de cálculo.
+
+   Seguridad: lo que llega de un archivo es solo texto. Se leen los campos conocidos, se recortan
+   y se ponen en casillas con «value» o «textContent», nunca con «innerHTML».
+*/
+
+const FORMULARIO = 'https://docs.google.com/forms/d/e/1FAIpQLSdKlJnHZ5RsZaPx381Y-ekF8oRYp2jpH-M00VoC67Cat7xEEQ/viewform';
+
+// El nombre que Google da a cada casilla. Si se rehace el formulario, cambian
+const CASILLAS_DEL_FORMULARIO = {
+  pelicula: 'entry.2039649435',
+  ficha: 'entry.401430986',
+  tipo: 'entry.18969723',
+  comentario: 'entry.1358066209',
+  nombre: 'entry.2099105471',
+};
+
+// Tienen que decir lo mismo, letra por letra, que en el formulario: si no, Google no marca la opción
+const TIPOS_DE_ERROR = [
+  'El enlace no se abre o lleva a otra película',
+  'El DVD no se puede llevar a casa',
+  'Mezcla dos películas distintas',
+  'Aparece una persona que no sale en ella',
+  'Está repetida',
+  'El título está mal escrito',
+  'Le falta algo: género, artista…',
+  'Otra cosa',
+];
+
+// Para lo que no es de una película concreta, como una que falta
+const LA_PAGINA = { titulo: 'La página en general', ficha: '' };
+
+let peliDelAviso = LA_PAGINA;
+
+porId('aviso-tipo').append(new Option('Elige una opción', ''), ...TIPOS_DE_ERROR.map(tipo => new Option(tipo)));
+porId('aviso-comentario').maxLength = LETRAS_DEL_COMENTARIO;
+porId('aviso-nombre').maxLength = LETRAS_DEL_NOMBRE;
+
+const decirEnElAviso = texto => { porId('aviso-estado').textContent = texto; };
+
+// «Llevas 248 de 1.000 caracteres. Quedan 752.»
+function contarCaracteres() {
+  const lleva = porId('aviso-comentario').value.length;
+  porId('aviso-cuenta').textContent =
+    'Llevas ' + conPuntos(lleva) + ' de ' + conPuntos(LETRAS_DEL_COMENTARIO) + ' caracteres. ' +
+    'Quedan ' + conPuntos(LETRAS_DEL_COMENTARIO - lleva) + '.';
+}
+
+const leerCasillas = () => ({
+  tipo: porId('aviso-tipo').value,
+  comentario: porId('aviso-comentario').value.trim(),
+  nombre: porId('aviso-nombre').value.trim(),
+});
+
+function rellenarCasillas({ tipo = '', comentario = '', nombre = '' } = {}) {
+  porId('aviso-tipo').value = TIPOS_DE_ERROR.includes(tipo) ? tipo : '';
+  porId('aviso-comentario').value = String(comentario).slice(0, LETRAS_DEL_COMENTARIO);
+  porId('aviso-nombre').value = String(nombre).slice(0, LETRAS_DEL_NOMBRE);
+  contarCaracteres();
+}
+
+// Un borrador por película: { ficha: { tipo, comentario, nombre } }
+function leerBorradores() {
+  try {
+    return JSON.parse(localStorage.getItem(CLAVE_AVISOS)) || {};
+  } catch {
+    return {};
+  }
+}
+
+// Devuelve si lo ha conseguido, para no prometer que está guardado cuando no lo está
+function guardarBorrador() {
+  const borradores = leerBorradores();
+  const escrito = leerCasillas();
+  if (escrito.tipo || escrito.comentario || escrito.nombre) borradores[peliDelAviso.ficha] = escrito;
+  else delete borradores[peliDelAviso.ficha];
+  try {
+    localStorage.setItem(CLAVE_AVISOS, JSON.stringify(borradores));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function ponerPeliDelAviso(peli) {
+  peliDelAviso = peli;
+  porId('aviso-pelicula').textContent = peli.titulo;
+}
+
+function abrirAviso(peli) {
+  const borrador = leerBorradores()[peli.ficha];
+  ponerPeliDelAviso(peli);
+  rellenarCasillas(borrador);
+  decirEnElAviso(borrador
+    ? 'Aquí tienes lo que habías escrito.'
+    : 'Lo que escribas se guarda solo en este dispositivo.');
+  porId('aviso').showModal();
+}
+
+// 20261230194400X: año, mes, día, hora, minuto, segundo e inicial del día, para que cada archivo sea único
+function sello(fecha = new Date()) {
+  const dosCifras = numero => String(numero).padStart(2, '0');
+  const partes = [fecha.getMonth() + 1, fecha.getDate(), fecha.getHours(), fecha.getMinutes(), fecha.getSeconds()];
+  return fecha.getFullYear() + partes.map(dosCifras).join('') + 'DLMXJVS'[fecha.getDay()];
+}
+
+// Windows no admite estos signos en el nombre de un archivo
+const paraNombreDeArchivo = texto =>
+  texto.replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').slice(0, 60).trim();
+
+// El comentario va el último porque puede ocupar varias líneas: todo lo que siga es suyo
+function escribirTexto({ tipo, comentario, nombre }) {
+  return [
+    'AVISO DE ERROR · Pelis de la biblioteca',
+    'Película: ' + peliDelAviso.titulo,
+    'Ficha: ' + peliDelAviso.ficha,
+    'Qué le pasa: ' + tipo,
+    'Gracias a: ' + nombre,
+    'Comentario: ' + comentario,
+  ].join('\n').replace(/\r?\n/g, '\r\n') + '\r\n';
+}
+
+function leerTexto(texto) {
+  const [cabecera, ...comentario] = texto.split(/^Comentario:/m);
+  if (!comentario.length) return null;
+  const campo = nombre => cabecera.match(new RegExp('^' + nombre + ':(.*)$', 'm'))?.[1].trim() ?? '';
+  // Se compara sin tildes ni mayúsculas, por si se ha retocado a mano
+  const tipoEscrito = simplificar(campo('Qué le pasa'));
+  return {
+    ficha: campo('Ficha'),
+    nombre: campo('Gracias a'),
+    tipo: TIPOS_DE_ERROR.find(tipo => simplificar(tipo) == tipoEscrito) ?? '',
+    // Windows marca cada fin de línea con dos signos y la casilla cuenta uno: se dejan en uno
+    comentario: comentario.join('Comentario:').replace(/\r\n?/g, '\n').trim(),
+  };
+}
+
+// El Bloc de notas puede guardar de tres formas. Si se lee con la que no es, las tildes salen rotas
+function descifrar(bytes) {
+  if (bytes[0] == 0xff && bytes[1] == 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+porId('aviso-formulario').oninput = () => {
+  contarCaracteres();
+  decirEnElAviso(guardarBorrador()
+    ? 'Guardado en este dispositivo.'
+    : 'Este navegador no deja guardar. Usa «Guardar en texto» para no perderlo.');
+};
+
+porId('aviso-formulario').onsubmit = evento => {
+  evento.preventDefault();
+  const aviso = { pelicula: peliDelAviso.titulo, ficha: peliDelAviso.ficha, ...leerCasillas() };
+  const datosDelEnlace = new URLSearchParams({ usp: 'pp_url' });
+  for (const [campo, casilla] of Object.entries(CASILLAS_DEL_FORMULARIO)) {
+    if (aviso[campo]) datosDelEnlace.set(casilla, aviso[campo]);
+  }
+  open(FORMULARIO + '?' + datosDelEnlace, '_blank', 'noopener');
+  // No se borra: desde aquí no se puede saber si lo ha enviado de verdad
+  decirEnElAviso('Falta un paso: pulsa «Enviar» en la pestaña que se ha abierto. Lo escrito sigue guardado aquí.');
+};
+
+porId('aviso-guardar').onclick = () => {
+  // La marca del principio (\ufeff) avisa al Bloc de notas de que hay tildes
+  const archivo = new Blob(['\ufeff' + escribirTexto(leerCasillas())], { type: 'text/plain' });
+  const enlace = crear('a');
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = 'Aviso.' + paraNombreDeArchivo(peliDelAviso.titulo) + '.' + sello() + '.txt';
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);   // si se quita enseguida, algún navegador no llega a bajarlo
+  decirEnElAviso('Guardado en tus descargas: ' + enlace.download);
+};
+
+porId('aviso-abrir').onclick = () => porId('aviso-archivo').click();
+
+porId('aviso-archivo').onchange = async evento => {
+  const [archivo] = evento.target.files;
+  if (!archivo || !datos) return;
+  const demasiadoGrande = archivo.size > TAMANO_MAXIMO_DEL_TEXTO;
+  const leido = demasiadoGrande ? null : leerTexto(descifrar(new Uint8Array(await archivo.arrayBuffer())));
+  evento.target.value = '';   // para poder abrir otra vez el mismo archivo
+  if (!leido) return decirEnElAviso('Ese archivo no parece un aviso guardado desde esta página.');
+
+  const peli = leido.ficha
+    ? [...datos.peliculas, ...datos.series].find(peli => String(peli.ficha) == leido.ficha)
+    : LA_PAGINA;
+  if (!peli) return decirEnElAviso('No encuentro esa película. Mira que el número de ficha esté bien.');
+
+  ponerPeliDelAviso(peli);
+  rellenarCasillas(leido);
+  guardarBorrador();
+  const sobran = leido.comentario.length - LETRAS_DEL_COMENTARIO;
+  decirEnElAviso(
+    'Texto abierto.' +
+    (sobran > 0 ? ' Ojo: era demasiado largo y se han quitado los últimos ' + conPuntos(sobran) + ' caracteres.' : '') +
+    (leido.tipo ? '' : ' Falta elegir qué le pasa.'));
+};
+
+porId('aviso-borrar').onclick = () => {
+  rellenarCasillas();
+  guardarBorrador();
+  decirEnElAviso('Borrado.');
+};
+
+porId('aviso-ampliar').onclick = () => {
+  const ampliado = porId('aviso').classList.toggle('ampliado');
+  porId('aviso-ampliar').textContent = ampliado ? 'Reducir' : 'Ampliar';
+  porId('aviso-comentario').focus();   // para seguir escribiendo sin tener que volver a tocar la casilla
+};
+
+porId('aviso-cerrar').onclick = () => porId('aviso').close();
+
+porId('avisar-en-general').onclick = () => abrirAviso(LA_PAGINA);
+
+
+/* ---------- 9. Carga de los datos ---------- */
 
 // Añade a cada título lo que se calcula una sola vez, para que buscar sea rápido
 function prepararTitulo({ titulo, ficha, bibliotecas, personas, generos, portada = false }) {
