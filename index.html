@@ -1,147 +1,1086 @@
 <!DOCTYPE html>
-<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!--
+  PELIS DE LA BIBLIOTECA · https://pelis-biblioteca.github.io
+
+  Buscador de películas y series en DVD de las bibliotecas públicas de la Comunidad de Madrid.
+
+  Todo está en dos archivos:
+    index.html   lo que se ve (este archivo): estilos, contenido y programa, en ese orden
+    pelis.json   los datos: una película o serie por línea
+
+  No hay que instalar ni compilar nada. Para probarla en el ordenador, desde esta carpeta:
+    python -m http.server
+  y abrir http://localhost:8000 (con doble clic no carga los datos: el navegador no lo permite).
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pelis de la biblioteca</title>
-<meta name="claude:search" content="Buscador de películas y series en DVD que se pueden pedir prestadas en las bibliotecas públicas de la Comunidad de Madrid. Tres casillas con lista desplegable (artista, género y título) que se acotan entre sí; se guarda una lista propia y se abre la ficha para ver qué biblioteca tiene cada una. Parece la estantería de un videoclub.">
 <meta name="description" content="Busca por actor, director o género y mira en qué biblioteca de Madrid está. Gratis, con el carné.">
-<meta property="og:type" content="website"><meta property="og:url" content="https://pelis-biblioteca.github.io/"><meta property="og:image" content="https://pelis-biblioteca.github.io/portada.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b3122b'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23fff'/%3E%3C/svg%3E">
-<meta property="og:title" content="¿Qué peli te apetece?"><meta property="og:description" content="Películas en DVD para llevarte gratis de las bibliotecas de Madrid. Busca por actor o por género.">
+
+<!-- Tarjeta que sale al compartir el enlace en WhatsApp o Telegram. Las direcciones tienen que ir completas -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pelis-biblioteca.github.io/">
+<meta property="og:title" content="¿Qué peli te apetece?">
+<meta property="og:description" content="Películas en DVD para llevarte gratis de las bibliotecas de Madrid. Busca por actor o por género.">
+<meta property="og:image" content="https://pelis-biblioteca.github.io/portada.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+
+<!-- Icono de la pestaña: va dibujado aquí mismo para no necesitar otro archivo -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b3122b'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23fff'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
+
 <style>
-/* Videoclub: una banda roja y estantes de lomos de colores, uno por género */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1012);--ink:light-dark(#24110f,#fbeeea);--sub:light-dark(#6b4c48,#cbb0aa);--rojo:light-dark(#b3122b,#8e0f23);--raya:light-dark(#ecd9d4,#43292b);--suave:light-dark(#fff1ec,#2a191b);--azul:light-dark(#1d3fd1,#a9bcff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
-button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
-.an{max-width:860px;margin:auto;padding-inline:16px}[hidden]{display:none!important}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
-<style>
-header{background:var(--rojo);color:#fff;padding:22px 0 20px}h1{font-size:clamp(30px,7.6vw,48px);line-height:1.05;margin:0 0 6px;text-wrap:balance}header p{margin:0 0 14px;max-width:52ch}
-.cs{display:grid;gap:12px}@media(min-width:720px){.cs{grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}}
-.cb{position:relative}.cb label{display:block;font-weight:700;margin-bottom:4px}.cb input{width:100%;height:52px;border:0;border-radius:10px;padding:0 48px 0 14px;font-size:17px;background:#fff;color:#24110f}.cb input::placeholder{color:#7a5d58}
-.cb .fl{position:absolute;right:0;bottom:0;width:48px;height:52px;border:0;background:none;color:#8e0f23}.cb .fl svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.5}
-.cb ul{position:absolute;z-index:5;left:0;right:0;top:100%;margin:4px 0 0;padding:4px;list-style:none;max-height:min(46vh,380px);overflow-y:auto;background:var(--bg);color:var(--ink);border-radius:10px;box-shadow:0 10px 30px #0006;overscroll-behavior:contain}
-.cb li{display:flex;justify-content:space-between;gap:12px;align-items:center;min-height:44px;padding:4px 10px;border-radius:7px;cursor:pointer}.cb li span{color:var(--sub);font-size:15px;flex:none}.cb li[aria-selected=true]{background:var(--suave);outline:2px solid var(--azul)}@media(hover:hover){.cb li[role=option]:hover{background:var(--suave)}}.cb li.no{color:var(--sub);cursor:default}
-.cb li.hd{min-height:36px;font-weight:700;color:var(--sub);font-size:15px;cursor:default}.cb li.le{position:sticky;top:-4px;z-index:1;display:flex;justify-content:flex-start;gap:2px;overflow-x:auto;background:var(--bg);padding:4px 0;margin:-4px 0 0;border-radius:0;border-bottom:1px solid var(--raya);cursor:default}.cb li.le button{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:none;color:var(--azul);font-weight:700;font-size:18px}
-#sel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-top:14px}#sel button{border:0;background:#fff;color:#8e0f23;border-radius:22px;min-height:44px;padding:0 14px;font-weight:600}#sel .l{background:none;color:#fff;text-decoration:underline;padding-inline:6px}
-#sel .gr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;border:2px solid #ffffff80;border-radius:28px;padding:4px}#sel .op{background:none;border:2px dashed #fff;color:#fff;min-width:44px;padding:0 10px;font-size:19px}
-#fr{margin:12px 0 0;font-size:18px;font-weight:600;max-width:none}#ir{margin-top:12px;width:100%;min-height:50px;border:0;border-radius:10px;background:#fff;color:#8e0f23;font-weight:700}@media(min-width:720px){#ir{display:none}}header details{margin-top:12px}header summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline;font-weight:600}header details ul{margin:0;padding-left:20px}header details li{margin-bottom:8px;max-width:60ch}
-</style>
-<header><div class="an"><h1>¿Qué peli te apetece?</h1><p>Películas en DVD para llevarte gratis de las bibliotecas de Madrid. Elige de una lista o escribe unas letras. Puedes combinarlas.</p>
-<div class="cs"><div class="cb" id="ca"><label for="ia">Artista</label><input id="ia" role="combobox" aria-expanded="false" aria-controls="la" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Todos los artistas"><button class="fl" tabindex="-1" aria-label="Ver la lista: Artista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><ul id="la" role="listbox" aria-label="Artista" hidden></ul></div><div class="cb" id="cg"><label for="ig">Género</label><input id="ig" role="combobox" aria-expanded="false" aria-controls="lg" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Todos los géneros"><button class="fl" tabindex="-1" aria-label="Ver la lista: Género"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><ul id="lg" role="listbox" aria-label="Género" hidden></ul></div><div class="cb" id="ct"><label for="it">Título</label><input id="it" role="combobox" aria-expanded="false" aria-controls="lt" aria-autocomplete="list" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Todos los títulos"><button class="fl" tabindex="-1" aria-label="Ver la lista: Título"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg></button><ul id="lt" role="listbox" aria-label="Título" hidden></ul></div></div>
-<div id="sel" hidden></div><p id="fr" aria-live="polite" hidden></p><button id="ir" hidden></button>
-<details><summary>¿Cómo se combinan? La «y» y la «o»</summary><ul>
-<li><b>«o»: vale cualquiera.</b> Bill Murray <b>o</b> Adam Sandler: películas de uno, del otro o de los dos. Salen más.</li>
-<li><b>«y»: tienen que cumplirse las dos cosas.</b> Comedia <b>y</b> Romántica: solo las que son ambas. Salen menos.</li>
-<li><b>El orden:</b> primero se junta lo de cada casilla (lo que va dentro del mismo recuadro) y después se cruzan las casillas. Comedia <b>y</b> (Bill Murray <b>o</b> Adam Sandler) son comedias de cualquiera de los dos.</li>
-<li><b>Para cambiarlas,</b> toca la «y» o la «o» que aparece entre lo que has elegido.</li></ul></details></div></header>
-<style>
-nav{border-bottom:1px solid var(--raya)}nav .an{display:flex;gap:4px}nav button{background:none;border:0;border-bottom:4px solid transparent;min-height:52px;padding:0 12px;font-weight:600;color:var(--sub)}nav button[aria-pressed=true]{color:var(--ink);border-color:var(--rojo)}
-#cu{margin:18px 0 6px;font-size:20px;font-weight:700}#ay2{margin:0 0 8px;color:var(--sub)}
-</style>
-<nav><div class="an" id="tabs"><button data-t="p" aria-pressed="true">Películas</button><button data-t="s" aria-pressed="false">Series</button><button data-t="m" aria-pressed="false">Mi lista</button></div></nav>
-<main class="an"><p id="cu" aria-live="polite">Cargando las películas…</p><p id="ay2"></p>
-<style>
-#li{list-style:none;margin:0;padding:0}#li li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:4px 14px;padding:14px 0;border-bottom:1px solid var(--raya);align-items:start}
-#li .lomo{grid-row:1/4;align-self:stretch;border-radius:3px;background:linear-gradient(90deg,var(--c) 70%,color-mix(in srgb,var(--c),#000 25%) 70%)}#li h2{font-size:20px;line-height:1.2;margin:0}#li p{margin:3px 0 0;color:var(--sub);font-size:16px}
-#li .pie{grid-column:2/4;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}#li a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:10px;background:var(--rojo);color:#fff;font-weight:600;text-decoration:none}
-#li a.url{grid-column:2/4;display:block;min-height:0;padding:4px 0;background:none;color:var(--azul);font-weight:400;font-size:14px;overflow-wrap:anywhere;text-decoration:underline}
-#li .co{background:none;border:0;width:44px;height:44px;margin:-8px -8px 0 0}#li .co svg{width:26px;height:26px;fill:none;stroke:var(--rojo);stroke-width:2}#li .co[aria-pressed=true] svg{fill:var(--rojo)}
-.mas{display:block;width:100%;min-height:52px;margin:16px 0;border:1.5px solid var(--rojo);background:none;border-radius:10px;font-weight:600}
-</style>
-<ul id="li"></ul><button class="mas" id="mas" hidden>Ver más</button><button class="mas" id="dif" hidden></button><button class="mas" id="cop" hidden>Copiar mi lista para enviarla</button></main>
-<style>
-section{background:var(--suave);margin-top:36px;padding:32px 0 40px}section h2{font-size:28px;margin:0 0 12px;line-height:1.1}dl{display:grid;gap:14px;margin:0}dt{font-weight:700}dd{margin:0}@media(min-width:640px){dl{grid-template-columns:1fr 1fr}}section a{color:var(--azul)}footer{padding:20px 0 40px;color:var(--sub);font-size:15px}
-</style>
-<section><div class="an"><h2>¿Y cómo me la llevo?</h2><dl>
-<div><dt>Mira dónde está</dt><dd>«Ver bibliotecas» abre la ficha en gestiona3.madrid.org, la web oficial del catálogo de la Comunidad de Madrid. Baja hasta «Ejemplares» y activa «Ver disponibles»: salen por orden alfabético de municipio.</dd></div>
-<div><dt>Pídela con tu carné</dt><dd>El carné es gratis. Se hace en cualquier biblioteca pública con DNI, NIE o pasaporte, o <a href="https://www.comunidad.madrid/portal-lector/solicita-tu-carne">por internet</a>.</dd></div>
-<div><dt>Si está prestada</dt><dd>Se puede reservar en el mostrador, o en la ficha con «Identifícame».</dd></div>
-<div><dt>Si te pilla lejos</dt><dd>Pregunta en tu biblioteca por el «Préstamo Intercentros»: la piden a otra por ti.</dd></div></dl></div></section>
-<footer><div class="an"><p style="margin:0 0 12px"><a href="https://pelis-biblioteca.github.io/guia.pdf" style="color:var(--azul)">Guía fácil en una página (PDF)</a></p>Lista preparada por Jose-Julio con datos del catálogo de las bibliotecas públicas de la Comunidad de Madrid, consultado del 28 al 30/12/2026. No es una página oficial y puede tener algún error. Tu lista se guarda solo en este dispositivo.</div></footer>
-<script>
-{
-const $=i=>document.getElementById(i),N=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const FICHA='https://gestiona3.madrid.org/biblio_publicas/cgi-bin/abnetopac?TITN=';
-let D,T='p',per=new Set(),gen=new Set(),tit=null,op={a:'o',g:'o',e:'y'},n=30,conDif=false,mia=new Set();
-// Puede fallar en navegación privada: la página funciona igual, solo que no recuerda la lista
-try{mia=new Set(JSON.parse(localStorage.getItem('mia')||'[]'))}catch(e){}
-const guarda=()=>{try{localStorage.setItem('mia',JSON.stringify([...mia]))}catch(e){}};
-const CO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.3-8.5 11.3Z"/></svg>';
-const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
-const color=f=>{for(const g of f.g)if(gen.has(g))return D.g[g][1];return f.g.length?D.g[f.g[0]][1]:'#8a7a76'};
-const mil=x=>x.toLocaleString('es-ES',{useGrouping:'always'});
-// op.a y op.g: cómo se junta lo de cada casilla; op.e: cómo se cruzan las dos casillas. Primero lo de dentro, después lo de fuera
-const grupo=(v,sel,o)=>o=='y'?[...sel].every(x=>v.includes(x)):[...sel].some(x=>v.includes(x));
-const cruza=(a,g)=>a==null?g==null||g:g==null?a:op.e=='y'?a&&g:a||g;
-const pasa=f=>cruza(per.size?grupo(f.w,per,op.a):null,gen.size?grupo(f.g,gen,op.g):null);
-const base=()=>T=='s'?D.s:D.p;
-const libre=()=>!per.size&&!gen.size&&tit==null&&T=='p';
-function lista(){
- if(T=='m')return[...D.p,...D.s].filter(f=>mia.has(f.i));
- if(tit!=null)return base().filter(f=>f.i==tit);
- if(libre())return D.p.filter(f=>f.o).sort((a,b)=>a.z-b.z);
- const nota=f=>f.w.filter(p=>per.has(p)).length*2+f.g.filter(g=>gen.has(g)).length;
- return base().filter(pasa).map(f=>[nota(f),f]).sort((a,b)=>b[0]-a[0]||b[1].b-a[1].b).map(x=>x[1])}
-function pinta(){
- let L=lista();const todas=L.length,lib=libre(),dif=T=='m'?0:L.filter(f=>f.b<5).length,facil=L.length-dif,corta=L.length<=40;
- if(!conDif&&T!='m'&&facil&&!corta)L=L.filter(f=>f.b>=5);
- const que=T=='s'?['serie','series']:['película','películas'];
- $('cu').textContent=T=='m'?(L.length?'Tu lista: '+L.length:'Tu lista está vacía'):lib?'Para empezar, unas muy conocidas':todas?mil(todas)+' '+que[todas==1?0:1]:'No hay ninguna con esa combinación';
- $('ay2').textContent=T=='m'?(L.length?'':'Toca el corazón de las que te gusten y aparecerán aquí.'):lib?'Hay '+mil(D.p.length)+' en total: elige arriba lo que te apetezca.':L.length<todas?'Aquí, las '+mil(L.length)+' más fáciles de encontrar. Las demás, al final.':L.length>1?'Primero, las que están en más bibliotecas.':L.length?'':op.a=='y'&&per.size>1||op.g=='y'&&gen.size>1?'Prueba a tocar la «y» para cambiarla por «o», o quita algo.':'Quita algo de lo elegido.';
- $('li').replaceChildren(...L.slice(0,n).map(f=>{const li=el('li');li.style.setProperty('--c',color(f));li.append(el('div','lomo'));const d=el('div');d.append(el('h2',0,f.t));
-  if(f.w.length)d.append(el('p',0,'Con '+[...f.w].sort((a,b)=>per.has(b)-per.has(a)).slice(0,4).map(p=>D.n[p]).join(', ')));if(f.g.length)d.append(el('p',0,f.g.slice(0,3).map(g=>D.g[g][0]).join(' · ')));
-  const c=el('button','co');c.innerHTML=CO;c.setAttribute('aria-pressed',mia.has(f.i));c.setAttribute('aria-label','Guardar '+f.t+' en mi lista');c.onclick=()=>{mia.has(f.i)?mia.delete(f.i):mia.add(f.i);guarda();c.setAttribute('aria-pressed',mia.has(f.i));tabs();if(T=='m')pinta()};
-  const p=el('div','pie'),a=el('a',0,'Ver bibliotecas');a.href=FICHA+f.i;a.target='_blank';a.rel='noopener';p.append(a,el('span',0,f.b==1?'Solo en 1 biblioteca':'En '+f.b+' bibliotecas'));
-  const u=el('a','url',FICHA.replace('https://','')+f.i);u.href=a.href;u.target='_blank';u.rel='noopener';li.append(d,c,p,u);return li}));
- $('mas').hidden=L.length<=n;$('dif').hidden=corta||conDif||!dif||!facil||lib;$('dif').textContent='Ver también '+mil(dif)+' más difíciles de encontrar';
- $('cop').hidden=T!='m'||!L.length;$('cop').textContent='Copiar mi lista para enviarla';
- const s=$('sel'),ver=T!='m'&&(per.size||gen.size||tit!=null);s.hidden=!ver;
- const quita=(t,q)=>{const b=el('button',0,t+' ×');b.setAttribute('aria-label','Quitar '+t);b.onclick=()=>{q();otra()};return b};
- const oper=k=>{const b=el('button','op',op[k]);b.setAttribute('aria-label','Ahora es «'+op[k]+'». Cambiar a «'+(op[k]=='y'?'o':'y')+'»');b.onclick=()=>{op[k]=op[k]=='y'?'o':'y';otra();s.querySelector('[data-k='+k+']')?.focus()};b.dataset.k=k;return b};
- const caja=(S,k,nom)=>{const d=el('div','gr');[...S].forEach((x,i)=>{if(i)d.append(oper(k));d.append(quita(nom(x),()=>S.delete(x)))});return d};
- s.replaceChildren();if(tit!=null)s.append(quita(base().find(f=>f.i==tit)?.t||'Título',()=>tit=null));
- if(gen.size)s.append(caja(gen,'g',g=>D.g[g][0]));if(gen.size&&per.size)s.append(oper('e'));if(per.size)s.append(caja(per,'a',p=>D.n[p]));
- if(per.size+gen.size>1){const b=el('button','l','Empezar de nuevo');b.onclick=()=>{limpia();otra()};s.append(b)}
- $('ir').hidden=!ver||!todas;$('ir').textContent=todas==1?'Ver el resultado':'Ver las '+mil(todas)+' '+que[1];
- // La misma búsqueda dicha con palabras, para comprobar de un vistazo que es lo que se quería
- const une=(S,o,nom)=>[...S].map(nom).join(' '+o+' '),G=une(gen,op.g,g=>D.g[g][0]),A=une(per,op.a,p=>D.n[p]);
- $('fr').hidden=!ver||per.size+gen.size<2;$('fr').textContent='Buscas: '+(G&&A?G+(op.e=='y'?', con ':', o bien cualquiera con ')+A:G||'con '+A)+'.'}
-const limpia=()=>{per.clear();gen.clear();tit=null;op={a:'o',g:'o',e:'y'}};
-const otra=()=>{n=30;conDif=false;pinta()};
-const tabs=()=>{for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.t==T);$('tabs').children[2].textContent='Mi lista'+(mia.size?' ('+mia.size+')':'')};
-// Las listas se acotan entre sí: cada una solo ofrece lo que da resultado con lo ya elegido en las otras
-const cuenta=(c,k)=>{const m=new Map(),mio=k=='a'?per:gen,otro=k=='a'?gen:per,co=k=='a'?'g':'w',ko=k=='a'?'g':'a';
- for(const f of base()){if(op.e=='y'&&otro.size&&!grupo(f[co],otro,op[ko]))continue;if(op[k]=='y'&&mio.size&&!grupo(f[c],mio,'y'))continue;for(const x of f[c])m.set(x,(m.get(x)||0)+1)}return m};
-const casa=(k,q)=>!q||k.startsWith(q)||k.split(/[ ,.:(¿¡"-]+/).some((w,i,a)=>a.slice(i).join(' ').startsWith(q));
-const OP={
- a:q=>{const m=cuenta('w','a');return D.oa.filter(i=>m.has(i)&&!per.has(i)&&casa(D.nk[i],q)).sort((i,j)=>q?D.nk[j].startsWith(q)-D.nk[i].startsWith(q):0).map(i=>[D.n[i],m.get(i),()=>{tit=null;per.add(i)}])},
- g:q=>{const m=cuenta('g','g');return D.g.map((g,i)=>[g[0],m.get(i),()=>{tit=null;gen.add(i)},i]).filter(x=>x[1]&&!gen.has(x[3])&&casa(N(x[0]),q)).sort((a,b)=>a[0].localeCompare(b[0],'es'))},
- t:q=>base().filter(f=>pasa(f)&&casa(f.k,q)).sort((a,b)=>q?b.k.startsWith(q)-a.k.startsWith(q)||(a.l<b.l?-1:1):a.l<b.l?-1:1).map(f=>[f.t,'',()=>{limpia();tit=f.i},f.o||f.b>=30])};
-// Sin nada escrito, la mayoría se quedaría en la «A»: delante van unas propuestas que cambian cada vez, y el abecedario para saltar
-const ideas=(k,R)=>{if(k=='g'||R.length<25)return R;
- const buenas=k=='a'?[...R].sort((a,b)=>b[1]-a[1]).slice(0,Math.max(12,R.length*.25|0)):(x=>x.length>9?x:R)(R.filter(r=>r[3]));
- const al=buenas.map(r=>[Math.random(),r]).sort((a,b)=>a[0]-b[0]).slice(0,6).map(x=>x[1]);
- return[['Unas ideas al azar'],...al,['De la A a la Z'],...R]};
-for(const k of 'agt'){const I=$('i'+k),U=$('l'+k);let R=[],ver=0,act=-1;
- const cierra=()=>{U.hidden=true;I.setAttribute('aria-expanded','false');I.removeAttribute('aria-activedescendant');I.value=''};
- const pon=()=>{const f=document.createDocumentFragment();R.slice(ver,ver+80).forEach((r,j)=>{const li=el('li',r[2]?0:'hd',r[0]);li.id=k+(ver+j);if(!r[2]){li.setAttribute('role','presentation');f.append(li);return}li.setAttribute('role','option');li.setAttribute('aria-selected','false');if(r[1]!=='')li.append(el('span',0,mil(r[1])));li.onmousedown=e=>e.preventDefault();li.onclick=()=>elige(r);f.append(li)});ver+=80;U.append(f)};
- const elige=r=>{r[2]();cierra();I.blur();otra()};
- const letras=()=>{const li=el('li','le');li.setAttribute('role','presentation');for(const c of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'){const b=el('button',0,c);b.type='button';b.tabIndex=-1;b.setAttribute('aria-label','Los que empiezan por '+c);b.onmousedown=e=>e.preventDefault();b.onclick=()=>{I.value=c;abre()};li.append(b)}return li};
- const abre=()=>{if(!D)return;if(T=='m'){T='p';tabs();otra()}const q=N(I.value.trim());R=OP[k](q);const larga=R.length;if(!q)R=ideas(k,R);ver=0;act=-1;U.replaceChildren();if(!q&&k!='g'&&larga>=25)U.append(letras());R.length?pon():U.append(el('li','no','No está en la lista'));U.scrollTop=0;U.hidden=false;I.setAttribute('aria-expanded','true')};
- // Las listas largas se pintan por tramos, para que el móvil no se atasque
- U.onscroll=()=>{if(ver<R.length&&U.scrollTop+U.clientHeight>U.scrollHeight-300)pon()};
- I.onfocus=abre;I.oninput=abre;I.onclick=()=>{if(U.hidden)abre()};I.onblur=()=>setTimeout(()=>{if(document.activeElement!=I)cierra()},150);
- U.previousElementSibling.onmousedown=e=>{e.preventDefault();U.hidden?(I.focus(),abre()):(cierra(),I.blur())};
- I.onkeydown=e=>{if(e.key=='Escape'){cierra();return}if(e.key=='ArrowDown'||e.key=='ArrowUp'){e.preventDefault();if(U.hidden)abre();const d=e.key=='ArrowDown'?1:-1;let z=act+d;while(R[z]&&!R[z][2])z+=d;if(R[z])act=z;if(act>=ver)pon();U.querySelector('[aria-selected=true]')?.setAttribute('aria-selected','false');const x=$(k+act);if(x){x.setAttribute('aria-selected','true');x.scrollIntoView({block:'nearest'});I.setAttribute('aria-activedescendant',x.id)}}
-  if(e.key=='Enter'&&R.length&&!U.hidden){e.preventDefault();if(act>=0||I.value.trim())elige(R[Math.max(0,act)])}}}
-$('ir').onclick=()=>$('cu').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
-$('mas').onclick=()=>{n+=30;pinta()};$('dif').onclick=()=>{conDif=true;pinta()};
-$('tabs').onclick=e=>{if(e.target.dataset.t){T=e.target.dataset.t;tit=null;tabs();otra()}};
-$('cop').onclick=async()=>{const x='Pelis que quiero ver:\n'+lista().map(f=>'- '+f.t+': '+FICHA+f.i).join('\n');try{await navigator.clipboard.writeText(x);$('cop').textContent='Copiada. Ya puedes pegarla en un mensaje'}catch(e){$('cop').textContent='No he podido copiarla en este navegador'}};
-fetch('pelis.json').then(r=>{if(!r.ok)throw r.status;return r.json()}).then(A=>{
- const f=r=>{const k=N(r[0]);return{t:r[0],i:r[1],b:r[2],w:r[3],g:r[4],o:r[5],k,l:k.replace(/^[^a-z0-9]+/,'').replace(/^(el|la|los|las|un|una|the) /,'').replace(/^[^a-z0-9]+/,'').replace(/^(?=\d)/,'~'),z:Math.random()}};
- D={n:A[0].personas,g:A[0].generos,p:[],s:[]};D.nk=D.n.map(N);D.oa=D.n.map((_,i)=>i);for(const r of A.slice(1))D[r[6]?'s':'p'].push(f(r));
- tabs();pinta()}).catch(()=>{$('cu').textContent='No se ha podido cargar la lista. Recarga la página.'});
+/* ============================================================
+   ESTILOS
+   La idea: un videoclub. Una banda roja arriba y, debajo,
+   estantes con lomos de colores, un color por género.
+   ============================================================ */
+
+/* --- Colores. El primero es para el modo claro y el segundo para el oscuro --- */
+:root {
+  color-scheme: light dark;
+  --fondo:       light-dark(#fff, #1b1012);
+  --texto:       light-dark(#24110f, #fbeeea);
+  --texto-suave: light-dark(#6b4c48, #cbb0aa);
+  --rojo:        light-dark(#b3122b, #8e0f23);
+  --raya:        light-dark(#ecd9d4, #43292b);
+  --fondo-suave: light-dark(#fff1ec, #2a191b);
+  --azul:        light-dark(#1d3fd1, #a9bcff);
+  /* Dentro de la banda roja, las casillas son blancas en los dos modos */
+  --rojo-oscuro: #8e0f23;
 }
-</script></body></html>
+
+/* --- Base --- */
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 17px/1.45 "Familjen Grotesk", system-ui, sans-serif;
+  overflow-x: clip;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.ancho { max-width: 860px; margin: auto; padding-inline: 16px; }
+
+/* Hay personas a las que el movimiento les marea: si lo han pedido en su dispositivo, se quita */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* --- Banda roja --- */
+header { background: var(--rojo); color: #fff; padding: 22px 0 20px; }
+h1 { font-size: clamp(30px, 7.6vw, 48px); line-height: 1.05; margin: 0 0 6px; text-wrap: balance; }
+header p { margin: 0 0 14px; max-width: 52ch; }
+
+/* --- Las tres casillas: una debajo de otra en el móvil y en fila en el ordenador --- */
+.casillas { display: grid; gap: 12px; }
+@media (min-width: 720px) {
+  .casillas { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
+}
+.casilla { position: relative; }
+.casilla label { display: block; font-weight: 700; margin-bottom: 4px; }
+.casilla input {
+  width: 100%;
+  height: 52px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 48px 0 14px;
+  font-size: 17px; /* con menos de 16 px, el iPhone amplía la página al tocar la casilla */
+  background: #fff;
+  color: #24110f;
+}
+.casilla input::placeholder { color: #7a5d58; }
+.casilla .flecha {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 48px;
+  height: 52px;
+  border: 0;
+  background: none;
+  color: var(--rojo-oscuro);
+}
+.casilla .flecha svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.5; }
+
+/* --- Lista que se despliega bajo cada casilla --- */
+.casilla ul {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin: 4px 0 0;
+  padding: 4px;
+  list-style: none;
+  max-height: min(46vh, 380px);
+  overflow-y: auto;
+  overscroll-behavior: contain; /* al llegar al final de la lista no arrastra toda la página */
+  background: var(--fondo);
+  color: var(--texto);
+  border-radius: 10px;
+  box-shadow: 0 10px 30px #0006;
+}
+.casilla li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px; /* tamaño cómodo para el dedo; se repite en todos los botones */
+  padding: 4px 10px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.casilla li span { flex: none; color: var(--texto-suave); font-size: 15px; }
+.casilla li[aria-selected=true] { background: var(--fondo-suave); outline: 2px solid var(--azul); }
+@media (hover: hover) {
+  .casilla li[role=option]:hover { background: var(--fondo-suave); }
+}
+.casilla li.sin-resultados { color: var(--texto-suave); cursor: default; }
+.casilla li.rotulo { min-height: 36px; font-weight: 700; font-size: 15px; color: var(--texto-suave); cursor: default; }
+.casilla li.abecedario {
+  position: sticky;
+  top: -4px;
+  z-index: 1;
+  justify-content: flex-start;
+  gap: 2px;
+  overflow-x: auto;
+  margin: -4px 0 0;
+  padding: 4px 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--raya);
+  background: var(--fondo);
+  cursor: default;
+}
+.casilla li.abecedario button {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--azul);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+/* --- Lo elegido, con la «y» y la «o» --- */
+#elegido { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 14px; }
+#elegido button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: #fff;
+  color: var(--rojo-oscuro);
+  font-weight: 600;
+}
+#elegido .grupo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  border: 2px solid #ffffff80;
+  border-radius: 28px;
+  padding: 4px;
+}
+#elegido .operador { min-width: 44px; padding: 0 10px; border: 2px dashed #fff; background: none; color: #fff; font-size: 19px; }
+#elegido .empezar-de-nuevo { padding-inline: 6px; background: none; color: #fff; text-decoration: underline; }
+#frase { margin: 12px 0 0; font-size: 18px; font-weight: 600; max-width: none; }
+#ir-a-resultados {
+  width: 100%;
+  min-height: 50px;
+  margin-top: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: var(--rojo-oscuro);
+  font-weight: 700;
+}
+/* En el ordenador los resultados ya se ven sin bajar: el botón sobra */
+@media (min-width: 720px) {
+  #ir-a-resultados { display: none; }
+}
+
+/* --- Ayuda de la «y» y la «o» --- */
+header details { margin-top: 12px; }
+header summary { display: flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; font-weight: 600; }
+header details ul { margin: 0; padding-left: 20px; }
+header details li { margin-bottom: 8px; max-width: 60ch; }
+
+/* --- Pestañas --- */
+nav { border-bottom: 1px solid var(--raya); }
+nav .ancho { display: flex; gap: 4px; }
+nav button {
+  min-height: 52px;
+  padding: 0 12px;
+  border: 0;
+  border-bottom: 4px solid transparent;
+  background: none;
+  color: var(--texto-suave);
+  font-weight: 600;
+}
+nav button[aria-pressed=true] { color: var(--texto); border-color: var(--rojo); }
+
+/* --- Resultados --- */
+#recuento { margin: 18px 0 6px; font-size: 20px; font-weight: 700; }
+#aclaracion { margin: 0 0 8px; color: var(--texto-suave); }
+#resultados { list-style: none; margin: 0; padding: 0; }
+#resultados li {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) auto; /* lomo, texto y corazón */
+  gap: 4px 14px;
+  align-items: start;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--raya);
+}
+#resultados .lomo {
+  grid-row: 1 / 4;
+  align-self: stretch;
+  border-radius: 3px;
+  /* --color lo pone el programa, según el género de cada película */
+  background: linear-gradient(90deg, var(--color) 70%, color-mix(in srgb, var(--color), #000 25%) 70%);
+}
+#resultados h2 { font-size: 20px; line-height: 1.2; margin: 0; }
+#resultados p { margin: 3px 0 0; color: var(--texto-suave); font-size: 16px; }
+#resultados .pie { grid-column: 2 / 4; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+#resultados .boton {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border-radius: 10px;
+  background: var(--rojo);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+}
+/* La dirección se ve entera a propósito: así cada cual comprueba que lleva a la web oficial */
+#resultados .direccion {
+  grid-column: 2 / 4;
+  display: block;
+  padding: 4px 0;
+  color: var(--azul);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+}
+#resultados .corazon { width: 44px; height: 44px; margin: -8px -8px 0 0; border: 0; background: none; }
+#resultados .corazon svg { width: 26px; height: 26px; fill: none; stroke: var(--rojo); stroke-width: 2; }
+#resultados .corazon[aria-pressed=true] svg { fill: var(--rojo); }
+.boton-ancho {
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin: 16px 0;
+  border: 1.5px solid var(--rojo);
+  border-radius: 10px;
+  background: none;
+  font-weight: 600;
+}
+
+/* --- Cómo llevársela y pie de página --- */
+section { margin-top: 36px; padding: 32px 0 40px; background: var(--fondo-suave); }
+section h2 { font-size: 28px; line-height: 1.1; margin: 0 0 12px; }
+dl { display: grid; gap: 14px; margin: 0; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+@media (min-width: 640px) {
+  dl { grid-template-columns: 1fr 1fr; }
+}
+footer { padding: 20px 0 40px; color: var(--texto-suave); font-size: 15px; }
+footer p { margin: 0 0 12px; }
+section a, footer a { color: var(--azul); }
+</style>
+</head>
+
+<body>
+
+<!-- ============================================================
+     CONTENIDO
+     ============================================================ -->
+
+<header>
+  <div class="ancho">
+    <h1>¿Qué peli te apetece?</h1>
+    <p>Películas en DVD para llevarte gratis de las bibliotecas de Madrid. Elige de una lista o escribe unas letras. Puedes combinarlas.</p>
+
+    <!-- Las tres casillas funcionan igual. role y aria-* son para los lectores de pantalla.
+         El programa rellena cada <ul> al abrirla -->
+    <div class="casillas">
+      <div class="casilla">
+        <label for="casilla-artista">Artista</label>
+        <input id="casilla-artista" placeholder="Todos los artistas"
+               role="combobox" aria-expanded="false" aria-controls="lista-artista" aria-autocomplete="list"
+               autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="flecha" tabindex="-1" aria-label="Ver la lista: Artista">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </button>
+        <ul id="lista-artista" role="listbox" aria-label="Artista" hidden></ul>
+      </div>
+
+      <div class="casilla">
+        <label for="casilla-genero">Género</label>
+        <input id="casilla-genero" placeholder="Todos los géneros"
+               role="combobox" aria-expanded="false" aria-controls="lista-genero" aria-autocomplete="list"
+               autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="flecha" tabindex="-1" aria-label="Ver la lista: Género">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </button>
+        <ul id="lista-genero" role="listbox" aria-label="Género" hidden></ul>
+      </div>
+
+      <div class="casilla">
+        <label for="casilla-titulo">Título</label>
+        <input id="casilla-titulo" placeholder="Todos los títulos"
+               role="combobox" aria-expanded="false" aria-controls="lista-titulo" aria-autocomplete="list"
+               autocomplete="off" autocapitalize="off" spellcheck="false">
+        <button class="flecha" tabindex="-1" aria-label="Ver la lista: Título">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 9 7 7 7-7"/></svg>
+        </button>
+        <ul id="lista-titulo" role="listbox" aria-label="Título" hidden></ul>
+      </div>
+    </div>
+
+    <div id="elegido" hidden></div>
+    <p id="frase" aria-live="polite" hidden></p>
+    <button id="ir-a-resultados" hidden></button>
+
+    <details>
+      <summary>¿Cómo se combinan? La «y» y la «o»</summary>
+      <ul>
+        <li><b>«o»: vale cualquiera.</b> Bill Murray <b>o</b> Adam Sandler: películas de uno, del otro o de los dos. Salen más.</li>
+        <li><b>«y»: tienen que cumplirse las dos cosas.</b> Comedia <b>y</b> Romántica: solo las que son ambas. Salen menos.</li>
+        <li><b>El orden:</b> primero se junta lo de cada casilla (lo que va dentro del mismo recuadro) y después se cruzan las casillas. Comedia <b>y</b> (Bill Murray <b>o</b> Adam Sandler) son comedias de cualquiera de los dos.</li>
+        <li><b>Para cambiarlas,</b> toca la «y» o la «o» que aparece entre lo que has elegido.</li>
+      </ul>
+    </details>
+  </div>
+</header>
+
+<nav>
+  <div class="ancho" id="pestanas">
+    <button data-pestana="peliculas" aria-pressed="true">Películas</button>
+    <button data-pestana="series" aria-pressed="false">Series</button>
+    <button data-pestana="mi-lista" aria-pressed="false">Mi lista</button>
+  </div>
+</nav>
+
+<main class="ancho">
+  <p id="recuento" aria-live="polite">Cargando las películas…</p>
+  <p id="aclaracion"></p>
+  <ul id="resultados"></ul>
+  <button class="boton-ancho" id="ver-mas" hidden>Ver más</button>
+  <button class="boton-ancho" id="ver-dificiles" hidden></button>
+  <button class="boton-ancho" id="copiar-lista" hidden>Copiar mi lista para enviarla</button>
+</main>
+
+<section>
+  <div class="ancho">
+    <h2>¿Y cómo me la llevo?</h2>
+    <dl>
+      <div>
+        <dt>Mira dónde está</dt>
+        <dd>«Ver bibliotecas» abre la ficha en gestiona3.madrid.org, la web oficial del catálogo de la Comunidad de Madrid. Baja hasta «Ejemplares» y activa «Ver disponibles»: salen por orden alfabético de municipio.</dd>
+      </div>
+      <div>
+        <dt>Pídela con tu carné</dt>
+        <dd>El carné es gratis. Se hace en cualquier biblioteca pública con DNI, NIE o pasaporte, o <a href="https://www.comunidad.madrid/portal-lector/solicita-tu-carne">por internet</a>.</dd>
+      </div>
+      <div>
+        <dt>Si está prestada</dt>
+        <dd>Se puede reservar en el mostrador, o en la ficha con «Identifícame».</dd>
+      </div>
+      <div>
+        <dt>Si te pilla lejos</dt>
+        <dd>Pregunta en tu biblioteca por el «Préstamo Intercentros»: la piden a otra por ti.</dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<footer>
+  <div class="ancho">
+    <p><a href="https://pelis-biblioteca.github.io/guia.pdf">Guía fácil en una página (PDF)</a></p>
+    Lista preparada por Jose-Julio con datos del catálogo de las bibliotecas públicas de la Comunidad de Madrid, consultado del 28 al 30/12/2026. No es una página oficial y puede tener algún error. Tu lista se guarda solo en este dispositivo.
+  </div>
+</footer>
+
+
+<script type="module">
+/* ============================================================
+   PROGRAMA
+
+   Cómo funciona, en tres pasos:
+     1. Se cargan los datos de pelis.json.
+     2. Lo que la persona elige se apunta en «estado».
+     3. Tras cada cambio, pintar() vuelve a dibujar todo a partir de «estado».
+
+   Índice:
+     1. Ajustes
+     2. Estado
+     3. Utilidades
+     4. Búsqueda (la «y» y la «o»)
+     5. Pintar
+     6. Casillas con lista
+     7. Botones
+     8. Carga de los datos
+   ============================================================ */
+
+
+/* ---------- 1. Ajustes: los números que se pueden cambiar sin miedo ---------- */
+
+const FICHA_EN_EL_CATALOGO = 'https://gestiona3.madrid.org/biblio_publicas/cgi-bin/abnetopac?TITN=';
+const RESULTADOS_POR_TANDA = 30;
+const BIBLIOTECAS_PARA_SER_FACIL = 5;     // en menos, se considera difícil de encontrar
+const RESULTADOS_QUE_CABEN = 40;          // hasta aquí se enseña todo, sin apartar las difíciles
+const OPCIONES_POR_TRAMO = 80;            // las listas largas se dibujan por tramos
+const MINIMO_PARA_PROPONER = 25;          // con menos opciones no hacen falta ideas ni abecedario
+const IDEAS_AL_AZAR = 6;
+const COLOR_SIN_GENERO = '#8a7a76';
+const CLAVE_MI_LISTA = 'mia';             // si se cambia, la gente pierde la lista que ya tenía guardada
+
+
+/* ---------- 2. Estado: todo lo que la persona ha elegido ---------- */
+
+const operadoresIniciales = () => ({
+  artistas: 'o',        // entre los artistas elegidos
+  generos: 'o',         // entre los géneros elegidos
+  entreCasillas: 'y',   // entre la casilla de artistas y la de géneros
+});
+
+const estado = {
+  pestana: 'peliculas',        // 'peliculas', 'series' o 'mi-lista'
+  artistas: new Set(),
+  generos: new Set(),
+  titulo: null,                // número de ficha, si se ha elegido un título concreto
+  operadores: operadoresIniciales(),
+  cuantosSeVen: RESULTADOS_POR_TANDA,
+  verDificiles: false,
+  miLista: leerMiLista(),      // números de ficha
+};
+
+// Se rellena en el apartado 8. Mientras sea null, la página está cargando
+let datos = null;
+
+
+/* ---------- 3. Utilidades ---------- */
+
+const porId = id => document.getElementById(id);
+
+// Sin tildes ni mayúsculas, para que «almodovar» encuentre a «Almodóvar»
+const simplificar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// 13229 → 13.229. Sin «always», el español no pone el punto en los números de cuatro cifras
+const conPuntos = numero => numero.toLocaleString('es-ES', { useGrouping: 'always' });
+
+function crear(etiqueta, clase, texto) {
+  const elemento = document.createElement(etiqueta);
+  if (clase) elemento.className = clase;
+  if (texto != null) elemento.textContent = texto;
+  return elemento;
+}
+
+function crearEnlace(clase, texto, direccion) {
+  const enlace = crear('a', clase, texto);
+  enlace.href = direccion;
+  enlace.target = '_blank';
+  enlace.rel = 'noopener';
+  return enlace;
+}
+
+// Guardar puede fallar en navegación privada. La página funciona igual, solo que no recuerda la lista
+function leerMiLista() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(CLAVE_MI_LISTA) || '[]'));
+  } catch {
+    return new Set();
+  }
+}
+
+function guardarMiLista() {
+  try {
+    localStorage.setItem(CLAVE_MI_LISTA, JSON.stringify([...estado.miLista]));
+  } catch { /* ver el comentario de leerMiLista */ }
+}
+
+// ¿Lo escrito es el principio del texto o de alguna de sus palabras? «murray» encuentra a «bill murray»
+function coincide(textoSimplificado, escrito) {
+  if (!escrito || textoSimplificado.startsWith(escrito)) return true;
+  const palabras = textoSimplificado.split(/[ ,.:(¿¡"-]+/);
+  return palabras.some((_, i) => palabras.slice(i).join(' ').startsWith(escrito));
+}
+
+// Para ordenar los títulos: sin el artículo («El padrino» va en la P) y con los que empiezan por número al final
+function claveAlfabetica(tituloSimplificado) {
+  return tituloSimplificado
+    .replace(/^[^a-z0-9]+/, '')
+    .replace(/^(el|la|los|las|un|una|the) /, '')
+    .replace(/^[^a-z0-9]+/, '')
+    .replace(/^(?=\d)/, '~');
+}
+
+
+/* ---------- 4. Búsqueda (la «y» y la «o») ---------- */
+
+// Lo de una misma casilla: con «y» tienen que estar todos los elegidos; con «o» basta uno
+function cumpleCasilla(losQueTiene, elegidos, operador) {
+  const loTiene = elegido => losQueTiene.includes(elegido);
+  return operador == 'y' ? [...elegidos].every(loTiene) : [...elegidos].some(loTiene);
+}
+
+// Primero se resuelve cada casilla y después se cruzan las dos. Una casilla vacía no limita nada
+function cumpleBusqueda(peli) {
+  const { artistas, generos, operadores } = estado;
+  const porCasilla = [];
+  if (artistas.size) porCasilla.push(cumpleCasilla(peli.artistas, artistas, operadores.artistas));
+  if (generos.size) porCasilla.push(cumpleCasilla(peli.generos, generos, operadores.generos));
+  if (!porCasilla.length) return true;
+  return operadores.entreCasillas == 'y' ? porCasilla.every(Boolean) : porCasilla.some(Boolean);
+}
+
+const titulosDeLaPestana = () => estado.pestana == 'series' ? datos.series : datos.peliculas;
+
+// La portada es lo que se ve al entrar, antes de elegir nada
+const esPortada = () =>
+  estado.pestana == 'peliculas' && !estado.artistas.size && !estado.generos.size && estado.titulo == null;
+
+function buscar() {
+  if (estado.pestana == 'mi-lista') {
+    return [...datos.peliculas, ...datos.series].filter(peli => estado.miLista.has(peli.ficha));
+  }
+  if (estado.titulo != null) {
+    return titulosDeLaPestana().filter(peli => peli.ficha == estado.titulo);
+  }
+  if (esPortada()) {
+    return datos.peliculas.filter(peli => peli.portada).sort((a, b) => a.azar - b.azar);
+  }
+  // Delante, las que cumplen más cosas de las elegidas (un artista cuenta el doble que un género);
+  // a igualdad, las que están en más bibliotecas
+  const puntos = peli =>
+    peli.artistas.filter(artista => estado.artistas.has(artista)).length * 2 +
+    peli.generos.filter(genero => estado.generos.has(genero)).length;
+  return titulosDeLaPestana()
+    .filter(cumpleBusqueda)
+    .map(peli => ({ peli, puntos: puntos(peli) }))
+    .sort((a, b) => b.puntos - a.puntos || b.peli.bibliotecas - a.peli.bibliotecas)
+    .map(({ peli }) => peli);
+}
+
+function olvidarLoElegido() {
+  estado.artistas.clear();
+  estado.generos.clear();
+  estado.titulo = null;
+  estado.operadores = operadoresIniciales();
+}
+
+
+/* ---------- 5. Pintar ---------- */
+
+// Se llama cuando cambia lo elegido: vuelve a la primera tanda y dibuja de nuevo
+function buscarDeNuevo() {
+  estado.cuantosSeVen = RESULTADOS_POR_TANDA;
+  estado.verDificiles = false;
+  pintar();
+}
+
+function pintar() {
+  const encontradas = buscar();
+  const enMiLista = estado.pestana == 'mi-lista';
+  const faciles = encontradas.filter(peli => peli.bibliotecas >= BIBLIOTECAS_PARA_SER_FACIL);
+  const cuantasDificiles = encontradas.length - faciles.length;
+
+  // Si hay muchas, las difíciles de encontrar se apartan para no desanimar. Se recuperan con un botón
+  const apartarDificiles =
+    !enMiLista && !estado.verDificiles && faciles.length > 0 && encontradas.length > RESULTADOS_QUE_CABEN;
+  const visibles = apartarDificiles ? faciles : encontradas;
+
+  pintarRecuento(encontradas.length, visibles.length);
+  porId('resultados').replaceChildren(...visibles.slice(0, estado.cuantosSeVen).map(crearResultado));
+
+  porId('ver-mas').hidden = visibles.length <= estado.cuantosSeVen;
+  porId('ver-dificiles').hidden = !apartarDificiles || !cuantasDificiles || esPortada();
+  porId('ver-dificiles').textContent = 'Ver también ' + conPuntos(cuantasDificiles) + ' más difíciles de encontrar';
+  porId('copiar-lista').hidden = !enMiLista || !encontradas.length;
+  porId('copiar-lista').textContent = 'Copiar mi lista para enviarla';
+
+  pintarElegido(encontradas.length);
+  pintarFrase();
+}
+
+function nombreDeLoBuscado(cuantas) {
+  const [una, varias] = estado.pestana == 'series' ? ['serie', 'series'] : ['película', 'películas'];
+  return cuantas == 1 ? una : varias;
+}
+
+function pintarRecuento(cuantasHay, cuantasSeOfrecen) {
+  let recuento, aclaracion = '';
+  if (estado.pestana == 'mi-lista') {
+    recuento = cuantasHay ? 'Tu lista: ' + cuantasHay : 'Tu lista está vacía';
+    if (!cuantasHay) aclaracion = 'Toca el corazón de las que te gusten y aparecerán aquí.';
+  } else if (esPortada()) {
+    recuento = 'Para empezar, unas muy conocidas';
+    aclaracion = 'Hay ' + conPuntos(datos.peliculas.length) + ' en total: elige arriba lo que te apetezca.';
+  } else if (!cuantasHay) {
+    const { artistas, generos, operadores } = estado;
+    const laYEstorba =
+      (operadores.artistas == 'y' && artistas.size > 1) || (operadores.generos == 'y' && generos.size > 1);
+    recuento = 'No hay ninguna con esa combinación';
+    aclaracion = laYEstorba
+      ? 'Prueba a tocar la «y» para cambiarla por «o», o quita algo.'
+      : 'Quita algo de lo elegido.';
+  } else {
+    recuento = conPuntos(cuantasHay) + ' ' + nombreDeLoBuscado(cuantasHay);
+    if (cuantasSeOfrecen < cuantasHay) {
+      aclaracion = 'Aquí, las ' + conPuntos(cuantasSeOfrecen) + ' más fáciles de encontrar. Las demás, al final.';
+    } else if (cuantasHay > 1) {
+      aclaracion = 'Primero, las que están en más bibliotecas.';
+    }
+  }
+  porId('recuento').textContent = recuento;
+  porId('aclaracion').textContent = aclaracion;
+}
+
+// Si se ha buscado por género, el lomo toma el color de ese género; si no, el del primero que tenga
+function colorDelLomo(peli) {
+  const genero = peli.generos.find(genero => estado.generos.has(genero)) ?? peli.generos[0];
+  return datos.colorDeGenero.get(genero) ?? COLOR_SIN_GENERO;
+}
+
+function crearResultado(peli) {
+  const resultado = crear('li');
+  resultado.style.setProperty('--color', colorDelLomo(peli));
+
+  const texto = crear('div');
+  texto.append(crear('h2', '', peli.titulo));
+  if (peli.artistas.length) {
+    // Los artistas que se han buscado, delante
+    const artistas = [...peli.artistas].sort((a, b) => estado.artistas.has(b) - estado.artistas.has(a));
+    texto.append(crear('p', '', 'Con ' + artistas.slice(0, 4).join(', ')));
+  }
+  if (peli.generos.length) texto.append(crear('p', '', peli.generos.slice(0, 3).join(' · ')));
+
+  const direccion = FICHA_EN_EL_CATALOGO + peli.ficha;
+  const pie = crear('div', 'pie');
+  pie.append(
+    crearEnlace('boton', 'Ver bibliotecas', direccion),
+    crear('span', '', peli.bibliotecas == 1 ? 'Solo en 1 biblioteca' : 'En ' + peli.bibliotecas + ' bibliotecas'),
+  );
+
+  resultado.append(
+    crear('div', 'lomo'),
+    texto,
+    crearCorazon(peli),
+    pie,
+    crearEnlace('direccion', direccion.replace('https://', ''), direccion),
+  );
+  return resultado;
+}
+
+const DIBUJO_CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.3-8.5 11.3Z"/></svg>';
+
+function crearCorazon(peli) {
+  const { miLista } = estado;
+  const corazon = crear('button', 'corazon');
+  corazon.innerHTML = DIBUJO_CORAZON;
+  corazon.setAttribute('aria-pressed', miLista.has(peli.ficha));
+  corazon.setAttribute('aria-label', 'Guardar ' + peli.titulo + ' en mi lista');
+  corazon.onclick = () => {
+    if (!miLista.delete(peli.ficha)) miLista.add(peli.ficha);
+    guardarMiLista();
+    corazon.setAttribute('aria-pressed', miLista.has(peli.ficha));
+    pintarPestanas();
+    if (estado.pestana == 'mi-lista') pintar();
+  };
+  return corazon;
+}
+
+function pintarPestanas() {
+  for (const boton of porId('pestanas').children) {
+    boton.setAttribute('aria-pressed', boton.dataset.pestana == estado.pestana);
+    if (boton.dataset.pestana == 'mi-lista') {
+      boton.textContent = 'Mi lista' + (estado.miLista.size ? ' (' + estado.miLista.size + ')' : '');
+    }
+  }
+}
+
+// Las etiquetas blancas de la banda roja, con la «y» o la «o» entre ellas
+function pintarElegido(cuantasHay) {
+  const { artistas, generos, titulo } = estado;
+  const zona = porId('elegido');
+  const hayAlgo = estado.pestana != 'mi-lista' && (artistas.size > 0 || generos.size > 0 || titulo != null);
+  zona.hidden = !hayAlgo;
+  zona.replaceChildren();
+
+  if (titulo != null) {
+    const peli = titulosDeLaPestana().find(peli => peli.ficha == titulo);
+    zona.append(crearEtiqueta(peli?.titulo || 'Título', () => { estado.titulo = null; }));
+  }
+  if (generos.size) zona.append(crearGrupo(generos, 'generos'));
+  if (generos.size && artistas.size) zona.append(crearOperador('entreCasillas'));
+  if (artistas.size) zona.append(crearGrupo(artistas, 'artistas'));
+  if (artistas.size + generos.size > 1) {
+    const boton = crear('button', 'empezar-de-nuevo', 'Empezar de nuevo');
+    boton.onclick = () => { olvidarLoElegido(); buscarDeNuevo(); };
+    zona.append(boton);
+  }
+
+  porId('ir-a-resultados').hidden = !hayAlgo || !cuantasHay;
+  porId('ir-a-resultados').textContent = cuantasHay == 1
+    ? 'Ver el resultado'
+    : 'Ver las ' + conPuntos(cuantasHay) + ' ' + nombreDeLoBuscado(cuantasHay);
+}
+
+function crearEtiqueta(texto, quitar) {
+  const boton = crear('button', '', texto + ' ×');
+  boton.setAttribute('aria-label', 'Quitar ' + texto);
+  boton.onclick = () => { quitar(); buscarDeNuevo(); };
+  return boton;
+}
+
+function crearGrupo(elegidos, cual) {
+  const grupo = crear('div', 'grupo');
+  [...elegidos].forEach((nombre, i) => {
+    if (i > 0) grupo.append(crearOperador(cual));
+    grupo.append(crearEtiqueta(nombre, () => elegidos.delete(nombre)));
+  });
+  return grupo;
+}
+
+// El botón redondo de la «y» o la «o»: al tocarlo se cambia por la otra
+function crearOperador(cual) {
+  const actual = estado.operadores[cual];
+  const contrario = actual == 'y' ? 'o' : 'y';
+  const boton = crear('button', 'operador', actual);
+  boton.dataset.operador = cual;
+  boton.setAttribute('aria-label', 'Ahora es «' + actual + '». Cambiar a «' + contrario + '»');
+  boton.onclick = () => {
+    estado.operadores[cual] = contrario;
+    buscarDeNuevo();
+    // Al pintar se crea un botón nuevo: sin esto, quien usa el teclado perdería el sitio
+    porId('elegido').querySelector('[data-operador=' + cual + ']')?.focus();
+  };
+  return boton;
+}
+
+// La misma búsqueda dicha con palabras, para comprobar de un vistazo que es lo que se quería
+function pintarFrase() {
+  const { artistas, generos, operadores } = estado;
+  const losGeneros = [...generos].join(' ' + operadores.generos + ' ');
+  const losArtistas = [...artistas].join(' ' + operadores.artistas + ' ');
+  let busqueda;
+  if (losGeneros && losArtistas) {
+    const union = operadores.entreCasillas == 'y' ? ', con ' : ', o bien cualquiera con ';
+    busqueda = losGeneros + union + losArtistas;
+  } else {
+    busqueda = losGeneros || 'con ' + losArtistas;
+  }
+  // Con una sola cosa elegida ya se entiende sin frase
+  porId('frase').hidden = estado.pestana == 'mi-lista' || artistas.size + generos.size < 2;
+  porId('frase').textContent = 'Buscas: ' + busqueda + '.';
+}
+
+
+/* ---------- 6. Casillas con lista ----------
+   Cada casilla tiene una función que devuelve sus opciones según lo escrito. Una opción es:
+     { texto, cuantas, elegir, destacada }
+   y un rótulo, que no se puede elegir, es solo { texto }.
+*/
+
+// Cuántas películas daría cada opción. Las casillas se acotan entre sí: solo se ofrece lo que daría resultado
+function contarOpciones(cual) {
+  const otra = cual == 'artistas' ? 'generos' : 'artistas';
+  const { operadores } = estado;
+  const cuantas = new Map();
+  for (const peli of titulosDeLaPestana()) {
+    if (operadores.entreCasillas == 'y' && estado[otra].size &&
+        !cumpleCasilla(peli[otra], estado[otra], operadores[otra])) continue;
+    if (operadores[cual] == 'y' && estado[cual].size &&
+        !cumpleCasilla(peli[cual], estado[cual], 'y')) continue;
+    for (const nombre of peli[cual]) cuantas.set(nombre, (cuantas.get(nombre) || 0) + 1);
+  }
+  return cuantas;
+}
+
+function opcionesDe(cual, nombres, escrito) {
+  const cuantas = contarOpciones(cual);
+  return nombres
+    .filter(nombre => cuantas.has(nombre) && !estado[cual].has(nombre) && coincide(simplificar(nombre), escrito))
+    .map(nombre => ({
+      texto: nombre,
+      cuantas: cuantas.get(nombre),
+      elegir: () => { estado.titulo = null; estado[cual].add(nombre); },
+    }));
+}
+
+// Delante, lo que empieza por lo escrito: con «al», Al Pacino antes que Jessica Alba
+const empiezaPor = (texto, escrito) => simplificar(texto).startsWith(escrito);
+const primeroLosQueEmpiezan = (opciones, escrito) => escrito
+  ? opciones.sort((a, b) => empiezaPor(b.texto, escrito) - empiezaPor(a.texto, escrito))
+  : opciones;
+
+const opcionesDeArtista = escrito =>
+  primeroLosQueEmpiezan(opcionesDe('artistas', datos.artistas, escrito), escrito);
+
+const opcionesDeGenero = escrito => opcionesDe('generos', datos.generos, escrito);
+
+const opcionesDeTitulo = escrito => primeroLosQueEmpiezan(
+  titulosDeLaPestana()
+    .filter(peli => cumpleBusqueda(peli) && coincide(peli.tituloSimplificado, escrito))
+    .sort((a, b) => a.claveAlfabetica < b.claveAlfabetica ? -1 : 1)
+    .map(peli => ({
+      texto: peli.titulo,
+      elegir: () => { olvidarLoElegido(); estado.titulo = peli.ficha; },
+      destacada: peli.portada || peli.bibliotecas >= 30,
+    })),
+  escrito);
+
+// Para proponer algo que suene: los artistas con más películas y los títulos más conocidos
+function lasMasConocidas(opciones) {
+  const sonArtistas = opciones[0].cuantas != null;
+  if (sonArtistas) {
+    const laCuartaParte = Math.max(12, Math.floor(opciones.length / 4));
+    return [...opciones].sort((a, b) => b.cuantas - a.cuantas).slice(0, laCuartaParte);
+  }
+  const destacadas = opciones.filter(opcion => opcion.destacada);
+  return destacadas.length >= 10 ? destacadas : opciones;   // con pocas, saldrían siempre las mismas
+}
+
+// Sin nada escrito, casi todo el mundo elegiría lo primero y se quedaría en la «A».
+// Por eso delante van unas propuestas que cambian cada vez
+function conIdeasAlAzar(opciones) {
+  const ideas = lasMasConocidas(opciones)
+    .map(opcion => ({ opcion, azar: Math.random() }))
+    .sort((a, b) => a.azar - b.azar)
+    .slice(0, IDEAS_AL_AZAR)
+    .map(({ opcion }) => opcion);
+  return [{ texto: 'Unas ideas al azar' }, ...ideas, { texto: 'De la A a la Z' }, ...opciones];
+}
+
+function prepararCasilla(nombre, opcionesPara, { proponeIdeas }) {
+  const casilla = porId('casilla-' + nombre);
+  const lista = porId('lista-' + nombre);
+  const flecha = lista.previousElementSibling;
+  let opciones = [];
+  let dibujadas = 0;   // cuántas opciones están ya en la lista
+  let marcada = -1;    // la que se ha marcado con las flechas del teclado
+
+  function abrir() {
+    if (!datos) return;   // todavía está cargando
+    if (estado.pestana == 'mi-lista') {
+      // En «Mi lista» no se busca: se vuelve a las películas
+      estado.pestana = 'peliculas';
+      pintarPestanas();
+      buscarDeNuevo();
+    }
+    const escrito = simplificar(casilla.value.trim());
+    opciones = opcionesPara(escrito);
+    dibujadas = 0;
+    marcada = -1;
+    lista.replaceChildren();
+
+    if (proponeIdeas && !escrito && opciones.length >= MINIMO_PARA_PROPONER) {
+      opciones = conIdeasAlAzar(opciones);
+      lista.append(crearAbecedario());
+    }
+    if (opciones.length) dibujarTramo();
+    else lista.append(crear('li', 'sin-resultados', 'No está en la lista'));
+
+    lista.hidden = false;
+    lista.scrollTop = 0;
+    casilla.setAttribute('aria-expanded', 'true');
+  }
+
+  function cerrar() {
+    lista.hidden = true;
+    casilla.value = '';
+    casilla.setAttribute('aria-expanded', 'false');
+    casilla.removeAttribute('aria-activedescendant');
+  }
+
+  function elegir(opcion) {
+    opcion.elegir();
+    cerrar();
+    casilla.blur();   // esconde el teclado del móvil, que taparía los resultados
+    buscarDeNuevo();
+  }
+
+  // Con miles de títulos, dibujarlos todos de golpe atascaría el móvil: se añaden al ir bajando
+  function dibujarTramo() {
+    const tramo = opciones.slice(dibujadas, dibujadas + OPCIONES_POR_TRAMO);
+    lista.append(...tramo.map((opcion, i) => crearOpcion(opcion, dibujadas + i)));
+    dibujadas += OPCIONES_POR_TRAMO;
+  }
+
+  function crearOpcion(opcion, posicion) {
+    const seElige = Boolean(opcion.elegir);
+    const elemento = crear('li', seElige ? '' : 'rotulo', opcion.texto);
+    elemento.id = nombre + '-' + posicion;
+    elemento.setAttribute('role', seElige ? 'option' : 'presentation');
+    if (!seElige) return elemento;
+    elemento.setAttribute('aria-selected', 'false');
+    if (opcion.cuantas != null) elemento.append(crear('span', '', conPuntos(opcion.cuantas)));
+    elemento.onmousedown = noPerderElFoco;
+    elemento.onclick = () => elegir(opcion);
+    return elemento;
+  }
+
+  function crearAbecedario() {
+    const fila = crear('li', 'abecedario');
+    fila.setAttribute('role', 'presentation');
+    for (const letra of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
+      const boton = crear('button', '', letra);
+      boton.type = 'button';
+      boton.tabIndex = -1;
+      boton.setAttribute('aria-label', 'Los que empiezan por ' + letra);
+      boton.onmousedown = noPerderElFoco;
+      boton.onclick = () => { casilla.value = letra; abrir(); };
+      fila.append(boton);
+    }
+    return fila;
+  }
+
+  // Al pulsar en la lista, la casilla perdería el foco y la lista se cerraría antes de elegir
+  function noPerderElFoco(evento) {
+    evento.preventDefault();
+  }
+
+  function moverMarca(paso) {
+    if (lista.hidden) abrir();
+    let siguiente = marcada + paso;
+    while (opciones[siguiente] && !opciones[siguiente].elegir) siguiente += paso;   // salta los rótulos
+    if (opciones[siguiente]) marcada = siguiente;
+    if (marcada >= dibujadas) dibujarTramo();
+
+    lista.querySelector('[aria-selected=true]')?.setAttribute('aria-selected', 'false');
+    const elemento = porId(nombre + '-' + marcada);
+    if (!elemento) return;
+    elemento.setAttribute('aria-selected', 'true');
+    elemento.scrollIntoView({ block: 'nearest' });
+    casilla.setAttribute('aria-activedescendant', elemento.id);
+  }
+
+  casilla.onfocus = abrir;
+  casilla.oninput = abrir;
+  casilla.onclick = () => { if (lista.hidden) abrir(); };
+  casilla.onblur = () => setTimeout(() => { if (document.activeElement != casilla) cerrar(); }, 150);
+
+  casilla.onkeydown = evento => {
+    if (evento.key == 'Escape') {
+      cerrar();
+    } else if (evento.key == 'ArrowDown' || evento.key == 'ArrowUp') {
+      evento.preventDefault();
+      moverMarca(evento.key == 'ArrowDown' ? 1 : -1);
+    } else if (evento.key == 'Enter' && opciones.length && !lista.hidden) {
+      evento.preventDefault();
+      // Sin nada marcado ni escrito, Intro elegiría algo que nadie ha pedido
+      if (marcada >= 0 || casilla.value.trim()) elegir(opciones[Math.max(0, marcada)]);
+    }
+  };
+
+  lista.onscroll = () => {
+    const cercaDelFinal = lista.scrollTop + lista.clientHeight > lista.scrollHeight - 300;
+    if (cercaDelFinal && dibujadas < opciones.length) dibujarTramo();
+  };
+
+  flecha.onmousedown = evento => {
+    evento.preventDefault();
+    if (lista.hidden) { casilla.focus(); abrir(); }
+    else { cerrar(); casilla.blur(); }
+  };
+}
+
+prepararCasilla('artista', opcionesDeArtista, { proponeIdeas: true });
+prepararCasilla('genero', opcionesDeGenero, { proponeIdeas: false });   // son pocos: se ven todos
+prepararCasilla('titulo', opcionesDeTitulo, { proponeIdeas: true });
+
+
+/* ---------- 7. Botones ---------- */
+
+porId('ir-a-resultados').onclick = () => {
+  const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  porId('recuento').scrollIntoView({ behavior: sinMovimiento ? 'auto' : 'smooth' });
+};
+
+porId('ver-mas').onclick = () => {
+  estado.cuantosSeVen += RESULTADOS_POR_TANDA;
+  pintar();
+};
+
+porId('ver-dificiles').onclick = () => {
+  estado.verDificiles = true;
+  pintar();
+};
+
+porId('pestanas').onclick = evento => {
+  const { pestana } = evento.target.dataset;
+  if (!pestana || !datos) return;
+  estado.pestana = pestana;
+  estado.titulo = null;   // un título de película no existe en la pestaña de series, y al revés
+  pintarPestanas();
+  buscarDeNuevo();
+};
+
+porId('copiar-lista').onclick = async () => {
+  const lineas = buscar().map(peli => '- ' + peli.titulo + ': ' + FICHA_EN_EL_CATALOGO + peli.ficha);
+  try {
+    await navigator.clipboard.writeText('Pelis que quiero ver:\n' + lineas.join('\n'));
+    porId('copiar-lista').textContent = 'Copiada. Ya puedes pegarla en un mensaje';
+  } catch {
+    porId('copiar-lista').textContent = 'No he podido copiarla en este navegador';
+  }
+};
+
+
+/* ---------- 8. Carga de los datos ---------- */
+
+// Añade a cada título lo que se calcula una sola vez, para que buscar sea rápido
+function prepararTitulo({ titulo, ficha, bibliotecas, personas, generos, portada = false }) {
+  const tituloSimplificado = simplificar(titulo);
+  return {
+    titulo, ficha, bibliotecas, generos, portada,
+    artistas: personas,
+    tituloSimplificado,
+    claveAlfabetica: claveAlfabetica(tituloSimplificado),
+    azar: Math.random(),   // la portada sale en otro orden cada vez que se abre la página
+  };
+}
+
+async function cargarDatos() {
+  // El «?formato=2» evita que un navegador mezcle esta página con el pelis.json antiguo que tenga guardado.
+  // Hay que subir el número si cambia la forma del archivo, no si solo cambian las películas
+  const respuesta = await fetch('pelis.json?formato=2');
+  if (!respuesta.ok) throw new Error('pelis.json: error ' + respuesta.status);
+  const archivo = await respuesta.json();
+
+  const peliculas = archivo.peliculas.map(prepararTitulo);
+  const series = archivo.series.map(prepararTitulo);
+  const ordenAlfabetico = new Intl.Collator('es').compare;
+  const artistas = new Set([...peliculas, ...series].flatMap(peli => peli.artistas));
+
+  datos = {
+    peliculas,
+    series,
+    artistas: [...artistas].sort(ordenAlfabetico),
+    generos: archivo.generos.map(genero => genero.nombre).sort(ordenAlfabetico),
+    colorDeGenero: new Map(archivo.generos.map(genero => [genero.nombre, genero.color])),
+  };
+}
+
+try {
+  await cargarDatos();
+  pintarPestanas();
+  pintar();
+} catch (error) {
+  console.error(error);   // para quien mire la consola; a la persona se le dice qué puede hacer
+  porId('recuento').textContent = 'No se ha podido cargar la lista. Recarga la página.';
+}
+</script>
+</body>
+</html>
