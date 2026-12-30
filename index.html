@@ -487,7 +487,7 @@ section a, footer a { color: var(--azul); }
   </div>
 </section>
 
-<!-- Se abre desde «Avisar de un error». Lo que se escribe aquí no sale del dispositivo hasta pulsar «Continuar» -->
+<!-- Se abre desde «Avisar de un error». Lo que se escribe aquí no sale del dispositivo hasta pulsar «Enviar» -->
 <dialog id="aviso" aria-labelledby="aviso-rotulo">
   <form id="aviso-formulario">
     <div class="cabecera">
@@ -515,9 +515,9 @@ section a, footer a { color: var(--azul); }
 
     <div>
       <p id="aviso-estado" aria-live="polite"></p>
-      <p>Al continuar se abre un formulario de Google con todo ya puesto. <b>Pulsa allí «Enviar» para que nos llegue.</b></p>
+      <p>Los avisos se revisan de vez en cuando y no se contestan. No escribas teléfonos, correos ni direcciones.</p>
       <div class="botones">
-        <button class="principal">Continuar</button>
+        <button class="principal" id="aviso-enviar">Enviar</button>
         <button type="button" id="aviso-guardar">Guardar en texto</button>
         <button type="button" id="aviso-abrir">Abrir un texto guardado</button>
         <button type="button" id="aviso-borrar">Borrar lo escrito</button>
@@ -1177,26 +1177,19 @@ porId('copiar-lista').onclick = async () => {
 
 
 /* ---------- 8. Avisos de errores ----------
-   El aviso se escribe aquí y no en el formulario de Google, para que nadie pierda lo escrito:
-   se guarda solo en el dispositivo, se puede bajar como texto, retocar con el Bloc de notas y volver a abrir.
-   «Continuar» abre el formulario ya relleno; allí se pulsa «Enviar» y el aviso queda en una hoja de cálculo.
+   Para que nadie pierda lo escrito, se guarda solo en el dispositivo, se puede bajar como texto,
+   retocar con el Bloc de notas y volver a abrir.
+   «Enviar» lo manda a un receptor (un programa de Google Apps Script), que lo comprueba, lo apunta
+   en una hoja de cálculo privada y contesta. Solo se dice «recibido» si él lo ha dicho antes.
 
    Seguridad: lo que llega de un archivo es solo texto. Se leen los campos conocidos, se recortan
    y se ponen en casillas con «value» o «textContent», nunca con «innerHTML».
 */
 
-const FORMULARIO = 'https://docs.google.com/forms/d/e/1FAIpQLSdKlJnHZ5RsZaPx381Y-ekF8oRYp2jpH-M00VoC67Cat7xEEQ/viewform';
+const RECEPTOR = 'https://script.google.com/macros/s/AKfycbyhP0dHF8_HBVc4MIQdJWoIcLBApPO79KAzCH5qsETEr0riMpXTS_yEu9GvoOF8ii3_/exec';
+const SEGUNDOS_DE_ESPERA = 45;            // Google a veces tarda en despertar
 
-// El nombre que Google da a cada casilla. Si se rehace el formulario, cambian
-const CASILLAS_DEL_FORMULARIO = {
-  pelicula: 'entry.2039649435',
-  ficha: 'entry.401430986',
-  tipo: 'entry.18969723',
-  comentario: 'entry.1358066209',
-  nombre: 'entry.2099105471',
-};
-
-// Tienen que decir lo mismo, letra por letra, que en el formulario: si no, Google no marca la opción
+// Tienen que decir lo mismo, letra por letra, que en el receptor: si no, rechaza el aviso
 const TIPOS_DE_ERROR = [
   'El enlace no se abre o lleva a otra película',
   'El DVD no se puede llevar a casa',
@@ -1333,16 +1326,41 @@ porId('aviso-formulario').oninput = () => {
     : 'Este navegador no deja guardar. Usa «Guardar en texto» para no perderlo.');
 };
 
-porId('aviso-formulario').onsubmit = evento => {
-  evento.preventDefault();
-  const aviso = { pelicula: peliDelAviso.titulo, ficha: peliDelAviso.ficha, ...leerCasillas() };
-  const datosDelEnlace = new URLSearchParams({ usp: 'pp_url' });
-  for (const [campo, casilla] of Object.entries(CASILLAS_DEL_FORMULARIO)) {
-    if (aviso[campo]) datosDelEnlace.set(casilla, aviso[campo]);
+// Devuelve { recibido, motivo }. El cuerpo va como texto sin más: con otro formato, el navegador
+// preguntaría antes si puede enviar, y Apps Script no sabe contestar a esa pregunta
+async function enviarAlReceptor(aviso) {
+  try {
+    const respuesta = await fetch(RECEPTOR, {
+      method: 'POST',
+      body: JSON.stringify(aviso),
+      signal: AbortSignal.timeout(SEGUNDOS_DE_ESPERA * 1000),
+    });
+    return await respuesta.json();
+  } catch (error) {
+    console.error(error);
+    return { recibido: false, motivo: 'No hay respuesta. Mira si tienes conexión y vuelve a pulsar «Enviar».' };
   }
-  open(FORMULARIO + '?' + datosDelEnlace, '_blank', 'noopener');
-  // No se borra: desde aquí no se puede saber si lo ha enviado de verdad
-  decirEnElAviso('Falta un paso: pulsa «Enviar» en la pestaña que se ha abierto. Lo escrito sigue guardado aquí.');
+}
+
+porId('aviso-formulario').onsubmit = async evento => {
+  evento.preventDefault();
+  const formulario = porId('aviso-formulario');
+  const enviado = peliDelAviso;
+  formulario.inert = true;   // mientras viaja no se puede cambiar ni enviar dos veces
+  porId('aviso-enviar').textContent = 'Enviando…';
+  decirEnElAviso('Enviando tu aviso. Puede tardar unos segundos.');
+
+  const { recibido, motivo } = await enviarAlReceptor({ ficha: String(enviado.ficha), ...leerCasillas() });
+
+  formulario.inert = false;
+  porId('aviso-enviar').textContent = 'Enviar';
+  if (recibido) {
+    rellenarCasillas();
+    guardarBorrador();   // con las casillas vacías, borra el borrador
+    decirEnElAviso('¡Gracias! Hemos recibido tu aviso.');
+  } else {
+    decirEnElAviso('No se ha enviado. ' + (motivo ?? '') + ' Lo escrito sigue guardado aquí.');
+  }
 };
 
 porId('aviso-guardar').onclick = () => {
