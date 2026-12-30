@@ -14,7 +14,7 @@ Una página para encontrar películas y series en DVD que prestan gratis las bib
 
 ## Qué hay
 
-- 13.229 películas y 513 series, buscadas a partir de 1.179 personas del cine. No es el catálogo completo.
+- 13.250 películas y 513 series, buscadas a partir de 1.179 personas del cine. No es el catálogo completo.
 - Los datos salen del [catálogo de las bibliotecas públicas de la Comunidad de Madrid](https://gestiona3.madrid.org/biblio_publicas/), consultado del 28 al 30 de diciembre de 2026.
 - El número de bibliotecas es el de esos días. La disponibilidad se mira siempre en el catálogo.
 
