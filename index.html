@@ -661,10 +661,11 @@ function coincide(textoSimplificado, escrito) {
   return palabras.some((_, i) => palabras.slice(i).join(' ').startsWith(escrito));
 }
 
-// Para ordenar los títulos: sin el artículo («El padrino» va en la P) y con los que empiezan por número al final
+// Para ordenar los títulos: un estuche va con su primera película; sin el artículo («El padrino» va en la P) y con los que empiezan por número al final
 function claveAlfabetica(tituloSimplificado) {
   return tituloSimplificado
     .replace(/^[^a-z0-9]+/, '')
+    .replace(/^estuche: /, '')
     .replace(/^(el|la|los|las|un|una|the) /, '')
     .replace(/^[^a-z0-9]+/, '')
     .replace(/^(?=\d)/, '~');
