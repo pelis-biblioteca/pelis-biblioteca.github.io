@@ -20,7 +20,7 @@ Lo que escribas se guarda en tu dispositivo. También puedes guardarlo como text
 
 ## Qué hay
 
-- 13.250 películas y 513 series, buscadas a partir de 1.179 personas del cine. No es el catálogo completo.
+- 12.497 películas y 513 series, buscadas a partir de 1.179 personas del cine. No es el catálogo completo.
 - Los datos salen del [catálogo de las bibliotecas públicas de la Comunidad de Madrid](https://gestiona3.madrid.org/biblio_publicas/), consultado del 28 al 30 de diciembre de 2026.
 - El número de bibliotecas es el de esos días. La disponibilidad se mira siempre en el catálogo.
 
