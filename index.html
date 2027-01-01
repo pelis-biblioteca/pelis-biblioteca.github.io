@@ -2,11 +2,13 @@
 <!--
   PELIS DE LA BIBLIOTECA · https://pelis-biblioteca.github.io
 
-  Buscador de películas y series en DVD de las bibliotecas públicas de la Comunidad de Madrid.
+  Buscador de lo que se puede ver en DVD en las bibliotecas públicas de la Comunidad de Madrid.
 
-  Todo está en dos archivos:
-    index.html   lo que se ve (este archivo): estilos, contenido y programa, en ese orden
-    pelis.json   los datos: una película o serie por línea
+  Los archivos:
+    index.html     lo que se ve (este archivo): estilos, contenido y programa, en ese orden
+    portada.json   unas pocas películas conocidas, para que se vea algo nada más abrir
+    pelis.json     las películas, una por línea
+    series.json, cortos.json y escena.json   los demás tipos. Cada uno se descarga solo si alguien lo toca
 
   No hay que instalar ni compilar nada. Para probarla en el ordenador, desde esta carpeta:
     python -m http.server
@@ -17,7 +19,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pelis de la biblioteca</title>
-<meta name="description" content="Busca por actor, director o género y mira en qué biblioteca de Madrid está. Gratis, con el carné.">
+<meta name="description" content="Películas, series, cortos, teatro, ópera y conciertos en DVD. Busca y mira en qué biblioteca de Madrid están. Gratis, con el carné.">
 
 <!-- Tarjeta que sale al compartir el enlace en WhatsApp o Telegram. Las direcciones tienen que ir completas -->
 <meta property="og:type" content="website">
@@ -78,6 +80,29 @@ button { cursor: pointer; }
 header { background: var(--rojo); color: #fff; padding: 22px 0 20px; }
 h1 { font-size: clamp(30px, 7.6vw, 48px); line-height: 1.05; margin: 0 0 6px; text-wrap: balance; }
 header p { margin: 0 0 14px; max-width: 52ch; }
+
+/* --- Qué se busca: películas, series… Van antes que las casillas porque deciden lo que se ofrece en ellas --- */
+#pestanas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+#pestanas button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 2px solid #ffffff80;
+  border-radius: 22px;
+  background: none;
+  color: #fff;
+  font-weight: 600;
+}
+#pestanas button[aria-pressed=true] { border-color: #fff; background: #fff; color: var(--rojo-oscuro); }
+#sorprendeme {
+  min-height: 48px;
+  margin-top: 14px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #ffd23f;
+  color: #24110f;
+  font-weight: 700;
+}
 
 /* --- Las tres casillas: una debajo de otra en el móvil y en fila en el ordenador --- */
 .casillas { display: grid; gap: 12px; }
@@ -214,20 +239,6 @@ header summary { display: flex; align-items: center; min-height: 44px; cursor: p
 header details ul { margin: 0; padding-left: 20px; }
 header details li { margin-bottom: 8px; max-width: 60ch; }
 
-/* --- Pestañas --- */
-nav { border-bottom: 1px solid var(--raya); }
-nav .ancho { display: flex; gap: 4px; }
-nav button {
-  min-height: 52px;
-  padding: 0 12px;
-  border: 0;
-  border-bottom: 4px solid transparent;
-  background: none;
-  color: var(--texto-suave);
-  font-weight: 600;
-}
-nav button[aria-pressed=true] { color: var(--texto); border-color: var(--rojo); }
-
 /* --- Resultados --- */
 #recuento { margin: 18px 0 6px; font-size: 20px; font-weight: 700; }
 #aclaracion { margin: 0 0 8px; color: var(--texto-suave); }
@@ -298,6 +309,12 @@ nav button[aria-pressed=true] { color: var(--texto); border-color: var(--rojo); 
   font-weight: 600;
 }
 
+/* --- Botones de «Mi lista»: de dos en dos en el móvil y en fila en el ordenador --- */
+#botones-de-la-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 12px 0; }
+#botones-de-la-lista .boton-ancho { margin: 0; }
+#botones-de-la-lista p { grid-column: 1 / -1; margin: 0; font-weight: 600; }
+#deshacer-lista { justify-self: start; min-height: 44px; padding: 0; border: 0; background: none; color: var(--azul); text-decoration: underline; }
+
 /* --- Recuadro para avisar de un error --- */
 dialog {
   width: min(560px, calc(100vw - 24px));
@@ -366,6 +383,14 @@ dialog .botones button {
 dialog .consejo { margin: 12px 0 0; color: var(--texto-suave); font-size: 15px; }
 dialog .botones .principal { flex: 1 0 100%; background: var(--rojo); color: #fff; }
 
+/* --- Comparar dos listas --- */
+#comparar .botones button, #vaciar .botones button { flex: 1 0 100%; }
+#comparar summary { display: flex; align-items: center; min-height: 48px; margin-top: 8px; cursor: pointer; text-decoration: underline; font-weight: 600; }
+#comparar h3 { font-size: 18px; margin: 12px 0 4px; }
+#comparar #comparar-cambios label { display: flex; align-items: center; gap: 12px; min-height: 44px; margin: 0; font-weight: 400; }
+#comparar input[type=checkbox] { flex: none; width: 24px; height: 24px; accent-color: var(--rojo); }
+#comparar details .botones { margin-top: 12px; }
+
 /* --- Cómo llevársela y pie de página --- */
 section { margin-top: 36px; padding: 32px 0 40px; background: var(--fondo-suave); }
 section h2 { font-size: 28px; line-height: 1.1; margin: 0 0 12px; }
@@ -390,8 +415,16 @@ section a, footer a { color: var(--azul); }
 
 <header>
   <div class="ancho">
-    <h1>¿Qué peli te apetece?</h1>
-    <p>Películas en DVD para llevarte gratis de las bibliotecas de Madrid. Elige de una lista o escribe unas letras. Puedes combinarlas.</p>
+    <h1>¿Qué te apetece ver?</h1>
+    <p>En DVD, para llevártelo gratis de las bibliotecas de Madrid. Elige de una lista o escribe unas letras. Puedes combinarlas.</p>
+
+    <nav id="pestanas" aria-label="Qué buscas">
+      <button data-pestana="peliculas" aria-pressed="true">Películas</button>
+      <button data-pestana="series" aria-pressed="false">Series</button>
+      <button data-pestana="cortos" aria-pressed="false">Cortos</button>
+      <button data-pestana="escena" aria-pressed="false">Teatro, ópera y conciertos</button>
+      <button data-pestana="mi-lista" aria-pressed="false">Mi lista</button>
+    </nav>
 
     <!-- Las tres casillas funcionan igual. role y aria-* son para los lectores de pantalla.
          El programa rellena cada <ul> al abrirla -->
@@ -430,6 +463,8 @@ section a, footer a { color: var(--azul); }
       </div>
     </div>
 
+    <button id="sorprendeme">Sorpréndeme</button>
+
     <div id="elegido" hidden></div>
     <p id="frase" aria-live="polite" hidden></p>
     <button id="ir-a-resultados" hidden></button>
@@ -446,26 +481,29 @@ section a, footer a { color: var(--azul); }
   </div>
 </header>
 
-<nav>
-  <div class="ancho" id="pestanas">
-    <button data-pestana="peliculas" aria-pressed="true">Películas</button>
-    <button data-pestana="series" aria-pressed="false">Series</button>
-    <button data-pestana="mi-lista" aria-pressed="false">Mi lista</button>
-  </div>
-</nav>
-
 <main class="ancho">
-  <p id="recuento" aria-live="polite">Cargando las películas…</p>
+  <p id="recuento" aria-live="polite">Cargando…</p>
   <p id="aclaracion"></p>
+  <!-- Solo se ve en «Mi lista». Va delante para no tener que bajar hasta el final de una lista larga -->
+  <div id="botones-de-la-lista" hidden>
+    <button class="boton-ancho" id="copiar-lista">Copiar para enviarla</button>
+    <button class="boton-ancho" id="guardar-lista">Guardar en texto</button>
+    <button class="boton-ancho" id="pegar-lista">Pegar una lista copiada</button>
+    <button class="boton-ancho" id="abrir-lista">Abrir una lista guardada</button>
+    <button class="boton-ancho" id="vaciar-lista">Vaciar mi lista</button>
+    <p id="estado-de-la-lista" aria-live="polite"></p>
+    <button id="deshacer-lista" hidden>Deshacer</button>
+    <input type="file" id="archivo-de-la-lista" accept=".txt,text/plain" hidden>
+  </div>
   <ul id="resultados"></ul>
   <button class="boton-ancho" id="ver-mas" hidden>Ver más</button>
+  <button class="boton-ancho" id="otra-sorpresa" hidden>Otra sorpresa</button>
   <button class="boton-ancho" id="ver-dificiles" hidden></button>
-  <button class="boton-ancho" id="copiar-lista" hidden>Copiar mi lista para enviarla</button>
 </main>
 
-<section>
+<section aria-labelledby="como-llevarsela">
   <div class="ancho">
-    <h2>¿Y cómo me la llevo?</h2>
+    <h2 id="como-llevarsela">¿Y cómo me lo llevo?</h2>
     <dl>
       <div>
         <dt>Mira dónde está</dt>
@@ -476,7 +514,7 @@ section a, footer a { color: var(--azul); }
         <dd>El carné es gratis. Se hace en cualquier biblioteca pública con DNI, NIE o pasaporte, o <a href="https://www.comunidad.madrid/portal-lector/solicita-tu-carne">por internet</a>.</dd>
       </div>
       <div>
-        <dt>Si está prestada</dt>
+        <dt>Si está prestado</dt>
         <dd>Se puede reservar en el mostrador, o en la ficha con «Identifícame».</dd>
       </div>
       <div>
@@ -529,11 +567,39 @@ section a, footer a { color: var(--azul); }
   </form>
 </dialog>
 
+<!-- Se abre al traer una lista distinta de la que ya hay. Nada cambia hasta que se elige -->
+<dialog id="comparar" aria-labelledby="comparar-rotulo">
+  <h2 id="comparar-rotulo">La que abres y la tuya no son iguales</h2>
+  <p id="comparar-resumen"></p>
+  <div class="botones">
+    <button class="principal" id="comparar-solo-la-nueva"></button>
+    <button id="comparar-juntar"></button>
+    <button id="comparar-dejarlo">Dejar la mía como está</button>
+  </div>
+  <details>
+    <summary>Ver los cambios y elegir uno a uno</summary>
+    <p>Marca lo que quieras tener en tu lista.</p>
+    <div id="comparar-cambios"></div>
+    <div class="botones"><button id="comparar-lo-marcado"></button></div>
+  </details>
+</dialog>
+
+<!-- Se abre con «Vaciar mi lista». Primero ofrece guardarla -->
+<dialog id="vaciar" aria-labelledby="vaciar-rotulo">
+  <h2 id="vaciar-rotulo">¿Vaciar tu lista?</h2>
+  <p id="vaciar-resumen"></p>
+  <div class="botones">
+    <button class="principal" id="vaciar-guardando">Guardarla en texto y vaciar</button>
+    <button id="vaciar-sin-guardar">Vaciar sin guardar</button>
+    <button id="vaciar-dejarlo">No, dejarla como está</button>
+  </div>
+</dialog>
+
 <footer>
   <div class="ancho">
-    <p>¿Falta una película o has visto otro error? <button id="avisar-en-general">Avísanos</button></p>
+    <p>¿Falta algo o has visto otro error? <button id="avisar-en-general">Avísanos</button></p>
     <p><a href="https://pelis-biblioteca.github.io/guia.pdf">Guía fácil en una página (PDF)</a></p>
-    Lista preparada por Jose-Julio con datos del catálogo de las bibliotecas públicas de la Comunidad de Madrid, consultado del 28 al 30/12/2026. No es una página oficial y puede tener algún error. Tu lista se guarda solo en este dispositivo.
+    Lista preparada por Jose-Julio. Origen de los datos: <a href="https://datos.comunidad.madrid/dataset/catalogo_bibliografico_completo">catálogo bibliográfico de la Comunidad de Madrid</a> (licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>), adaptado, y su catálogo en línea, consultado del 28/12/2026 al 1/01/2027. No es una página oficial y puede tener algún error. Tu lista se guarda solo en este dispositivo.
   </div>
 </footer>
 
@@ -543,7 +609,8 @@ section a, footer a { color: var(--azul); }
    PROGRAMA
 
    Cómo funciona, en tres pasos:
-     1. Se cargan los datos de pelis.json.
+     1. Se cargan los datos: primero la portada, que pesa poco, y detrás todas las películas.
+        Las series, los cortos y lo demás se piden la primera vez que alguien los toca.
      2. Lo que la persona elige se apunta en «estado».
      3. Tras cada cambio, pintar() vuelve a dibujar todo a partir de «estado».
 
@@ -570,11 +637,26 @@ const OPCIONES_POR_TRAMO = 80;            // las listas largas se dibujan por tr
 const MINIMO_PARA_PROPONER = 25;          // con menos opciones no hacen falta ideas ni abecedario
 const IDEAS_AL_AZAR = 6;
 const COLOR_SIN_GENERO = '#8a7a76';
+const BIBLIOTECAS_PARA_SORPRENDER = 20;   // una sorpresa que no se encuentra no es una buena sorpresa
 const CLAVE_MI_LISTA = 'mia';             // si se cambia, la gente pierde la lista que ya tenía guardada
+const CLAVE_LISTA_GUARDADA = 'mia-guardada'; // la última que se guardó en texto: { version, fichas }
 const CLAVE_AVISOS = 'avisos';            // lo mismo, con los avisos a medio escribir
 const LETRAS_DEL_COMENTARIO = 1000;       // viaja dentro de una dirección, y las muy largas fallan
 const LETRAS_DEL_NOMBRE = 60;
 const TAMANO_MAXIMO_DEL_TEXTO = 20000;    // en bytes: de sobra para un aviso
+const CAMBIOS_QUE_CABEN = 8;              // al comparar dos listas; con más, se despliegan con un toque
+const TAMANO_MAXIMO_DE_LA_LISTA = 500000; // de sobra para unos tres mil títulos
+
+
+// Para añadir un tipo: una línea aquí, su archivo de datos y su botón en «pestanas».
+// El «?formato=» evita que un navegador mezcle esta página con un archivo antiguo que tenga guardado.
+// Hay que subir el número si cambia la forma del archivo, no si solo cambian los títulos
+const TIPOS = {
+  peliculas: { archivo: 'pelis.json?formato=3', uno: 'película', varios: 'películas', articulo: 'las' },
+  series: { archivo: 'series.json?formato=1', uno: 'serie', varios: 'series', articulo: 'las' },
+  cortos: { archivo: 'cortos.json?formato=1', uno: 'corto', varios: 'cortos', articulo: 'los' },
+  escena: { archivo: 'escena.json?formato=1', uno: 'obra', varios: 'obras', articulo: 'las' },
+};
 
 
 /* ---------- 2. Estado: todo lo que la persona ha elegido ---------- */
@@ -586,18 +668,19 @@ const operadoresIniciales = () => ({
 });
 
 const estado = {
-  pestana: 'peliculas',        // 'peliculas', 'series' o 'mi-lista'
+  pestana: 'peliculas',        // uno de los TIPOS, o 'mi-lista'
   artistas: new Set(),
   generos: new Set(),
   titulo: null,                // número de ficha, si se ha elegido un título concreto
   operadores: operadoresIniciales(),
   cuantosSeVen: RESULTADOS_POR_TANDA,
   verDificiles: false,
+  esSorpresa: false,           // lo que se ve lo ha propuesto «Sorpréndeme»
   miLista: leerMiLista(),      // números de ficha
 };
 
-// Se rellena en el apartado 9. Mientras sea null, la página está cargando
-let datos = null;
+// Lo que se va descargando: { peliculas: { titulos, artistas, generos… }, series: … }. Se rellena en el apartado 9
+const datos = {};
 
 
 /* ---------- 3. Utilidades ---------- */
@@ -625,6 +708,39 @@ function crearEnlace(clase, texto, direccion) {
   return enlace;
 }
 
+// 20261230194400X: año, mes, día, hora, minuto, segundo e inicial del día, para que cada archivo sea único
+function sello(fecha = new Date()) {
+  const dosCifras = numero => String(numero).padStart(2, '0');
+  const partes = [fecha.getMonth() + 1, fecha.getDate(), fecha.getHours(), fecha.getMinutes(), fecha.getSeconds()];
+  return fecha.getFullYear() + partes.map(dosCifras).join('') + 'DLMXJVS'[fecha.getDay()];
+}
+
+// Windows no admite estos signos en el nombre de un archivo
+const paraNombreDeArchivo = texto =>
+  texto.replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').slice(0, 60).trim();
+
+// Devuelve el nombre con el que se ha guardado
+function guardarComoTexto(nombre, texto) {
+  // La marca del principio (\ufeff) avisa al Bloc de notas de que hay tildes. Windows espera \r\n en cada línea
+  const archivo = new Blob(['\ufeff' + texto.replace(/\r?\n/g, '\r\n')], { type: 'text/plain' });
+  const enlace = crear('a');
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = nombre + '.' + sello() + '.txt';
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);   // si se quita enseguida, algún navegador no llega a bajarlo
+  return enlace.download;
+}
+
+// El Bloc de notas puede guardar de tres formas. Si se lee con la que no es, las tildes salen rotas
+function descifrar(bytes) {
+  if (bytes[0] == 0xff && bytes[1] == 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
 // Guardar puede fallar en navegación privada. La página funciona igual, solo que no recuerda la lista
 function leerMiLista() {
   try {
@@ -642,9 +758,9 @@ function guardarMiLista() {
 
 // Una película puede tener varias fichas, una por edición, y la página solo enseña una.
 // Si alguien guardó otra en «Mi lista», se cambia por la que se enseña para que no la pierda
-function ponerAlDiaMiLista(archivo) {
+function ponerAlDiaMiLista(titulos) {
   let haCambiado = false;
-  for (const { ficha, otras_fichas = [] } of [...archivo.peliculas, ...archivo.series]) {
+  for (const { ficha, otras_fichas = [] } of titulos) {
     for (const otra of otras_fichas) {
       if (!estado.miLista.delete(otra)) continue;
       estado.miLista.add(ficha);
@@ -657,6 +773,7 @@ function ponerAlDiaMiLista(archivo) {
 // ¿Lo escrito es el principio del texto o de alguna de sus palabras? «murray» encuentra a «bill murray»
 function coincide(textoSimplificado, escrito) {
   if (!escrito || textoSimplificado.startsWith(escrito)) return true;
+  if (!textoSimplificado.includes(escrito)) return false;   // descarta casi todo sin trocear: hay miles de títulos
   const palabras = textoSimplificado.split(/[ ,.:(¿¡"-]+/);
   return palabras.some((_, i) => palabras.slice(i).join(' ').startsWith(escrito));
 }
@@ -690,7 +807,9 @@ function cumpleBusqueda(peli) {
   return operadores.entreCasillas == 'y' ? porCasilla.every(Boolean) : porCasilla.some(Boolean);
 }
 
-const titulosDeLaPestana = () => estado.pestana == 'series' ? datos.series : datos.peliculas;
+const loDeLaPestana = () => datos[estado.pestana] ?? NADA;
+const titulosDeLaPestana = () => loDeLaPestana().titulos;
+const todosLosTitulos = () => Object.values(datos).flatMap(tipo => tipo.titulos);
 
 // La portada es lo que se ve al entrar, antes de elegir nada
 const esPortada = () =>
@@ -698,13 +817,13 @@ const esPortada = () =>
 
 function buscar() {
   if (estado.pestana == 'mi-lista') {
-    return [...datos.peliculas, ...datos.series].filter(peli => estado.miLista.has(peli.ficha));
+    return todosLosTitulos().filter(peli => estado.miLista.has(peli.ficha));
   }
   if (estado.titulo != null) {
     return titulosDeLaPestana().filter(peli => peli.ficha == estado.titulo);
   }
   if (esPortada()) {
-    return datos.peliculas.filter(peli => peli.portada).sort((a, b) => a.azar - b.azar);
+    return titulosDeLaPestana().filter(peli => peli.portada).sort((a, b) => a.azar - b.azar);
   }
   // Delante, las que cumplen más cosas de las elegidas (un artista cuenta el doble que un género);
   // a igualdad, las que están en más bibliotecas
@@ -732,10 +851,12 @@ function olvidarLoElegido() {
 function buscarDeNuevo() {
   estado.cuantosSeVen = RESULTADOS_POR_TANDA;
   estado.verDificiles = false;
+  estado.esSorpresa = false;
   pintar();
 }
 
 function pintar() {
+  if (estado.pestana != 'mi-lista' && !datos[estado.pestana]) return pintarEspera('Cargando…');
   const encontradas = buscar();
   const enMiLista = estado.pestana == 'mi-lista';
   const faciles = encontradas.filter(peli => peli.bibliotecas >= BIBLIOTECAS_PARA_SER_FACIL);
@@ -750,42 +871,52 @@ function pintar() {
   porId('resultados').replaceChildren(...visibles.slice(0, estado.cuantosSeVen).map(crearResultado));
 
   porId('ver-mas').hidden = visibles.length <= estado.cuantosSeVen;
+  porId('otra-sorpresa').hidden = !estado.esSorpresa;
   porId('ver-dificiles').hidden = !apartarDificiles || !cuantasDificiles || esPortada();
   porId('ver-dificiles').textContent = 'Ver también ' + conPuntos(cuantasDificiles) + ' más difíciles de encontrar';
-  porId('copiar-lista').hidden = !enMiLista || !encontradas.length;
-  porId('copiar-lista').textContent = 'Copiar mi lista para enviarla';
+  porId('botones-de-la-lista').hidden = !enMiLista;
+  // Vacía, solo se puede traer otra
+  for (const id of ['copiar-lista', 'guardar-lista', 'vaciar-lista']) porId(id).hidden = !encontradas.length;
 
   pintarElegido(encontradas.length);
   pintarFrase();
 }
 
+// Mientras llega un archivo, o si no llega
+function pintarEspera(texto) {
+  porId('recuento').textContent = texto;
+  porId('aclaracion').textContent = '';
+  porId('resultados').replaceChildren();
+  for (const id of ['ver-mas', 'otra-sorpresa', 'ver-dificiles', 'botones-de-la-lista', 'elegido', 'frase', 'ir-a-resultados']) porId(id).hidden = true;
+}
+
 function nombreDeLoBuscado(cuantas) {
-  const [una, varias] = estado.pestana == 'series' ? ['serie', 'series'] : ['película', 'películas'];
-  return cuantas == 1 ? una : varias;
+  const { uno, varios } = TIPOS[estado.pestana] ?? TIPOS.peliculas;
+  return cuantas == 1 ? uno : varios;
 }
 
 function pintarRecuento(cuantasHay, cuantasSeOfrecen) {
   let recuento, aclaracion = '';
   if (estado.pestana == 'mi-lista') {
     recuento = cuantasHay ? 'Tu lista: ' + cuantasHay : 'Tu lista está vacía';
-    if (!cuantasHay) aclaracion = 'Toca el corazón de las que te gusten y aparecerán aquí.';
+    if (!cuantasHay) aclaracion = 'Toca el corazón de lo que te guste y aparecerá aquí. O trae una lista que te hayan mandado.';
   } else if (esPortada()) {
     recuento = 'Para empezar, unas muy conocidas';
-    aclaracion = 'Hay ' + conPuntos(datos.peliculas.length) + ' en total: elige arriba lo que te apetezca.';
+    aclaracion = 'Hay ' + conPuntos(datos.peliculas.total) + ' en total: elige arriba lo que te apetezca.';
   } else if (!cuantasHay) {
     const { artistas, generos, operadores } = estado;
     const laYEstorba =
       (operadores.artistas == 'y' && artistas.size > 1) || (operadores.generos == 'y' && generos.size > 1);
-    recuento = 'No hay ninguna con esa combinación';
+    recuento = 'No hay nada con esa combinación';
     aclaracion = laYEstorba
       ? 'Prueba a tocar la «y» para cambiarla por «o», o quita algo.'
       : 'Quita algo de lo elegido.';
   } else {
     recuento = conPuntos(cuantasHay) + ' ' + nombreDeLoBuscado(cuantasHay);
     if (cuantasSeOfrecen < cuantasHay) {
-      aclaracion = 'Aquí, las ' + conPuntos(cuantasSeOfrecen) + ' más fáciles de encontrar. Las demás, al final.';
+      aclaracion = 'Aquí, ' + TIPOS[estado.pestana].articulo + ' ' + conPuntos(cuantasSeOfrecen) + ' más fáciles de encontrar. El resto, al final.';
     } else if (cuantasHay > 1) {
-      aclaracion = 'Primero, las que están en más bibliotecas.';
+      aclaracion = 'Primero, lo que está en más bibliotecas.';
     }
   }
   porId('recuento').textContent = recuento;
@@ -795,7 +926,7 @@ function pintarRecuento(cuantasHay, cuantasSeOfrecen) {
 // Si se ha buscado por género, el lomo toma el color de ese género; si no, el del primero que tenga
 function colorDelLomo(peli) {
   const genero = peli.generos.find(genero => estado.generos.has(genero)) ?? peli.generos[0];
-  return datos.colorDeGenero.get(genero) ?? COLOR_SIN_GENERO;
+  return peli.colorDeGenero.get(genero) ?? COLOR_SIN_GENERO;
 }
 
 function crearResultado(peli) {
@@ -804,11 +935,12 @@ function crearResultado(peli) {
 
   const texto = crear('div');
   texto.append(crear('h2', '', peli.titulo));
-  if (peli.artistas.length) {
+  if (peli.reparto.length) {
     // Los artistas que se han buscado, delante
-    const artistas = [...peli.artistas].sort((a, b) => estado.artistas.has(b) - estado.artistas.has(a));
-    texto.append(crear('p', '', 'Con ' + artistas.slice(0, 4).join(', ')));
+    const reparto = [...peli.reparto].sort((a, b) => estado.artistas.has(b) - estado.artistas.has(a));
+    texto.append(crear('p', '', 'Con ' + reparto.slice(0, 4).join(', ')));
   }
+  if (peli.dirige.length) texto.append(crear('p', '', 'Dirige: ' + peli.dirige.join(', ')));
   if (peli.generos.length) texto.append(crear('p', '', peli.generos.slice(0, 3).join(' · ')));
 
   const direccion = FICHA_EN_EL_CATALOGO + peli.ficha;
@@ -839,15 +971,15 @@ function crearBotonDeAvisar(peli) {
 const DIBUJO_CORAZON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5S3.5 15.4 3.5 9.2A4.7 4.7 0 0 1 12 6.6a4.7 4.7 0 0 1 8.5 2.6c0 6.2-8.5 11.3-8.5 11.3Z"/></svg>';
 
 function crearCorazon(peli) {
-  const { miLista } = estado;
   const corazon = crear('button', 'corazon');
   corazon.innerHTML = DIBUJO_CORAZON;
-  corazon.setAttribute('aria-pressed', miLista.has(peli.ficha));
+  corazon.setAttribute('aria-pressed', estado.miLista.has(peli.ficha));
   corazon.setAttribute('aria-label', 'Guardar ' + peli.titulo + ' en mi lista');
   corazon.onclick = () => {
-    if (!miLista.delete(peli.ficha)) miLista.add(peli.ficha);
+    if (!estado.miLista.delete(peli.ficha)) estado.miLista.add(peli.ficha);
     guardarMiLista();
-    corazon.setAttribute('aria-pressed', miLista.has(peli.ficha));
+    decirEnLaLista('');   // con la lista ya cambiada, «Deshacer» se llevaría también este cambio
+    corazon.setAttribute('aria-pressed', estado.miLista.has(peli.ficha));
     pintarPestanas();
     if (estado.pestana == 'mi-lista') pintar();
   };
@@ -887,7 +1019,7 @@ function pintarElegido(cuantasHay) {
   porId('ir-a-resultados').hidden = !hayAlgo || !cuantasHay;
   porId('ir-a-resultados').textContent = cuantasHay == 1
     ? 'Ver el resultado'
-    : 'Ver las ' + conPuntos(cuantasHay) + ' ' + nombreDeLoBuscado(cuantasHay);
+    : 'Ver ' + (TIPOS[estado.pestana]?.articulo ?? 'las') + ' ' + conPuntos(cuantasHay) + ' ' + nombreDeLoBuscado(cuantasHay);
 }
 
 function crearEtiqueta(texto, quitar) {
@@ -964,8 +1096,9 @@ function contarOpciones(cual) {
 function opcionesDe(cual, nombres, escrito) {
   const cuantas = contarOpciones(cual);
   return nombres
-    .filter(nombre => cuantas.has(nombre) && !estado[cual].has(nombre) && coincide(simplificar(nombre), escrito))
-    .map(nombre => ({
+    .filter(({ nombre, simplificado }) =>
+      cuantas.has(nombre) && !estado[cual].has(nombre) && coincide(simplificado, escrito))
+    .map(({ nombre }) => ({
       texto: nombre,
       cuantas: cuantas.get(nombre),
       elegir: () => { estado.titulo = null; estado[cual].add(nombre); },
@@ -979,14 +1112,13 @@ const primeroLosQueEmpiezan = (opciones, escrito) => escrito
   : opciones;
 
 const opcionesDeArtista = escrito =>
-  primeroLosQueEmpiezan(opcionesDe('artistas', datos.artistas, escrito), escrito);
+  primeroLosQueEmpiezan(opcionesDe('artistas', loDeLaPestana().artistas, escrito), escrito);
 
-const opcionesDeGenero = escrito => opcionesDe('generos', datos.generos, escrito);
+const opcionesDeGenero = escrito => opcionesDe('generos', loDeLaPestana().generos, escrito);
 
 const opcionesDeTitulo = escrito => primeroLosQueEmpiezan(
-  titulosDeLaPestana()
+  loDeLaPestana().porOrdenAlfabetico
     .filter(peli => cumpleBusqueda(peli) && coincide(peli.tituloSimplificado, escrito))
-    .sort((a, b) => a.claveAlfabetica < b.claveAlfabetica ? -1 : 1)
     .map(peli => ({
       texto: peli.titulo,
       elegir: () => { olvidarLoElegido(); estado.titulo = peli.ficha; },
@@ -1025,12 +1157,14 @@ function prepararCasilla(nombre, opcionesPara, { proponeIdeas }) {
   let marcada = -1;    // la que se ha marcado con las flechas del teclado
 
   function abrir() {
-    if (!datos) return;   // todavía está cargando
-    if (estado.pestana == 'mi-lista') {
-      // En «Mi lista» no se busca: se vuelve a las películas
-      estado.pestana = 'peliculas';
-      pintarPestanas();
-      buscarDeNuevo();
+    if (estado.pestana == 'mi-lista') irA('peliculas');   // en «Mi lista» no se busca: se vuelve a las películas
+    if (!loDeLaPestana().completo) {
+      // Con la portada ya a la vista, puede que la lista entera aún esté viajando. Cuando llega, se abre sola
+      opciones = [];
+      lista.replaceChildren(crear('li', 'sin-resultados', 'Un momento, está cargando…'));
+      lista.hidden = false;
+      cargarTipo(estado.pestana).then(() => { if (document.activeElement == casilla) abrir(); }, () => {});
+      return;
     }
     const escrito = simplificar(casilla.value.trim());
     opciones = opcionesPara(escrito);
@@ -1086,7 +1220,9 @@ function prepararCasilla(nombre, opcionesPara, { proponeIdeas }) {
 
   function crearAbecedario() {
     const fila = crear('li', 'abecedario');
-    fila.setAttribute('role', 'presentation');
+    // Es un atajo para quien toca la pantalla. Quien usa lector de pantalla escribe la letra, y dentro de una lista
+    // de opciones los botones lo confundirían
+    fila.setAttribute('aria-hidden', 'true');
     for (const letra of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') {
       const boton = crear('button', '', letra);
       boton.type = 'button';
@@ -1156,10 +1292,12 @@ prepararCasilla('titulo', opcionesDeTitulo, { proponeIdeas: true });
 
 /* ---------- 7. Botones ---------- */
 
-porId('ir-a-resultados').onclick = () => {
+function irALosResultados() {
   const sinMovimiento = matchMedia('(prefers-reduced-motion: reduce)').matches;
   porId('recuento').scrollIntoView({ behavior: sinMovimiento ? 'auto' : 'smooth' });
-};
+}
+
+porId('ir-a-resultados').onclick = irALosResultados;
 
 porId('ver-mas').onclick = () => {
   estado.cuantosSeVen += RESULTADOS_POR_TANDA;
@@ -1171,24 +1309,312 @@ porId('ver-dificiles').onclick = () => {
   pintar();
 };
 
-porId('pestanas').onclick = evento => {
-  const { pestana } = evento.target.dataset;
-  if (!pestana || !datos) return;
+async function irA(pestana) {
   estado.pestana = pestana;
   estado.titulo = null;   // un título de película no existe en la pestaña de series, y al revés
   pintarPestanas();
+  decirEnLaLista('');
+  if (pestana == 'mi-lista') return abrirMiLista();
+  buscarDeNuevo();        // si el archivo no ha llegado, dice que está cargando
+  try {
+    await cargarTipo(pestana);
+  } catch (error) {
+    console.error(error);
+    if (estado.pestana == pestana) pintarEspera('No se ha podido cargar. Mira si tienes conexión y vuelve a tocar el botón.');
+    return;
+  }
+  if (estado.pestana != pestana) return;   // mientras llegaba, se ha tocado otra pestaña
+  // Lo que no existe en este tipo dejaría la búsqueda a cero: «Oeste», por ejemplo, en el teatro
+  for (const cual of ['artistas', 'generos']) {
+    const suyos = new Set(loDeLaPestana()[cual].map(({ nombre }) => nombre));
+    for (const elegido of estado[cual]) if (!suyos.has(elegido)) estado[cual].delete(elegido);
+  }
   buscarDeNuevo();
+}
+
+// En la lista puede haber de todo, así que se piden los demás archivos solo si falta algo por encontrar
+async function abrirMiLista() {
+  const faltaAlgo = () => {
+    const fichas = new Set(todosLosTitulos().map(peli => peli.ficha));
+    return [...estado.miLista].some(ficha => !fichas.has(ficha));
+  };
+  if (faltaAlgo()) {
+    pintarEspera('Buscando tu lista…');
+    await Promise.allSettled(Object.keys(TIPOS).map(cargarTipo));
+  }
+  if (estado.pestana == 'mi-lista') buscarDeNuevo();
+}
+
+porId('pestanas').onclick = evento => {
+  const { pestana } = evento.target.dataset;
+  if (pestana) irA(pestana);
 };
 
+// Propone algo fácil de encontrar. Si hay un artista o un género elegido, lo respeta
+async function sorprender() {
+  if (estado.pestana == 'mi-lista') await irA('peliculas');
+  const candidatas = titulosDeLaPestana().filter(peli => cumpleBusqueda(peli) && peli.ficha != estado.titulo);
+  const faciles = candidatas.filter(peli => peli.bibliotecas >= BIBLIOTECAS_PARA_SORPRENDER);
+  const bombo = faciles.length ? faciles : candidatas;
+  if (!bombo.length) return;
+  estado.titulo = bombo[Math.floor(Math.random() * bombo.length)].ficha;
+  buscarDeNuevo();
+  estado.esSorpresa = true;
+  pintar();
+  irALosResultados();
+}
+
+porId('sorprendeme').onclick = sorprender;
+porId('otra-sorpresa').onclick = sorprender;
+
+/* La lista se saca y se trae con el mismo texto: una línea por título, con su dirección del catálogo.
+   Se entiende a simple vista, se puede mandar por WhatsApp y se puede retocar con el Bloc de notas.
+   Al traerla solo se miran los números de ficha de las direcciones (TITN=…) y el de la versión. Por eso vale cualquier texto que las
+   lleve, aunque tenga varias listas seguidas o comentarios, y nada de lo demás que haya escrito llega a la página */
+
+// Cada mensaje nuevo retira el «Deshacer» del anterior: solo se puede deshacer lo último
+function decirEnLaLista(texto) {
+  porId('estado-de-la-lista').textContent = texto;
+  porId('deshacer-lista').hidden = true;
+}
+
+const textoDeMiLista = () =>
+  'Lo que quiero ver:\n' + buscar().map(peli => '- ' + peli.titulo + ': ' + FICHA_EN_EL_CATALOGO + peli.ficha).join('\n');
+
 porId('copiar-lista').onclick = async () => {
-  const lineas = buscar().map(peli => '- ' + peli.titulo + ': ' + FICHA_EN_EL_CATALOGO + peli.ficha);
   try {
-    await navigator.clipboard.writeText('Pelis que quiero ver:\n' + lineas.join('\n'));
-    porId('copiar-lista').textContent = 'Copiada. Ya puedes pegarla en un mensaje';
+    await navigator.clipboard.writeText(textoDeMiLista());
+    decirEnLaLista('Copiada. Ya puedes pegarla en un mensaje.');
   } catch {
-    porId('copiar-lista').textContent = 'No he podido copiarla en este navegador';
+    decirEnLaLista('Este navegador no deja copiar. Prueba con «Guardar en texto».');
   }
 };
+
+/* Cada archivo lleva versión y fecha: «Mi lista.v02.20270101100142V.txt».
+   La versión solo sube si la lista ha cambiado. Así, entre dos archivos con la misma versión da igual
+   cuál se borre, y la fecha sigue diciendo de cuándo es cada uno */
+
+function leerListaGuardada() {
+  try {
+    const { version, fichas } = JSON.parse(localStorage.getItem(CLAVE_LISTA_GUARDADA));
+    // Si desde entonces se han juntado dos ediciones, su número de ficha puede ser otro: no es un cambio de la persona
+    return { version, fichas: new Set(fichas.map(ficha => fichaQueSeEnsena().get(ficha) ?? ficha)) };
+  } catch {
+    return { version: 0, fichas: new Set() };   // todavía no se ha guardado ninguna
+  }
+}
+
+function recordarListaGuardada(version, fichas) {
+  try {
+    localStorage.setItem(CLAVE_LISTA_GUARDADA, JSON.stringify({ version, fichas: [...fichas] }));
+  } catch { /* ver el comentario de leerMiLista */ }
+}
+
+const nombreDeVersion = version => 'v' + String(version).padStart(2, '0');   // v01… v99, v100
+
+function guardarMiListaEnTexto() {
+  const anterior = leerListaGuardada();
+  const fichas = new Set(buscar().map(peli => peli.ficha));
+  const nuevas = [...fichas].filter(ficha => !anterior.fichas.has(ficha));
+  const quitadas = [...anterior.fichas].filter(ficha => !fichas.has(ficha));
+  const haCambiado = nuevas.length + quitadas.length > 0;
+  const version = haCambiado ? anterior.version + 1 : anterior.version;
+
+  const titulos = new Map(todosLosTitulos().map(peli => [peli.ficha, peli.titulo]));
+  const enumerar = cuales => cuales.map(ficha => titulos.get(ficha) ?? 'ficha ' + ficha).join(' · ');
+  let cambios = 'Es la primera que guardas en este dispositivo.';
+  if (anterior.version) {
+    cambios = haCambiado
+      ? 'Ha cambiado desde la ' + nombreDeVersion(anterior.version) + ': ' +
+        [nuevas.length && conPuntos(nuevas.length) + ' más', quitadas.length && conPuntos(quitadas.length) + ' menos']
+          .filter(Boolean).join(' y ') + '.'
+      : 'No ha cambiado: es igual que la última ' + nombreDeVersion(version) + ' que guardaste.';
+  }
+
+  const texto = [
+    'MI LISTA · Pelis de la biblioteca',
+    'Versión: ' + nombreDeVersion(version),
+    'Guardada: ' + new Date().toLocaleString('es-ES', { dateStyle: 'long', timeStyle: 'short' }),
+    'Cambios: ' + cambios,
+    anterior.version && nuevas.length ? 'Nuevas: ' + enumerar(nuevas) : '',
+    anterior.version && quitadas.length ? 'Quitadas: ' + enumerar(quitadas) : '',
+  ].filter(Boolean).join('\n') + '\n\n' + textoDeMiLista() +
+    '\n\nPara volver a abrirla: https://pelis-biblioteca.github.io, «Mi lista», «Abrir una lista guardada».\n';
+
+  const nombre = guardarComoTexto('Mi lista.' + nombreDeVersion(version), texto);
+  recordarListaGuardada(version, fichas);
+  decirEnLaLista(cambios + (haCambiado ? '' : ' Te basta con un archivo de los dos.') + ' Está en tus descargas: ' + nombre);
+  return nombre;
+}
+
+porId('guardar-lista').onclick = guardarMiListaEnTexto;
+
+porId('pegar-lista').onclick = async () => {
+  let texto;
+  try {
+    texto = await navigator.clipboard.readText();   // el navegador puede pedir permiso
+  } catch {
+    return decirEnLaLista('Este navegador no deja pegar aquí. Guarda la lista en un archivo de texto y usa «Abrir una lista guardada».');
+  }
+  traerLista(texto);
+};
+
+porId('abrir-lista').onclick = () => porId('archivo-de-la-lista').click();
+
+porId('archivo-de-la-lista').onchange = async evento => {
+  const [archivo] = evento.target.files;
+  if (!archivo) return;
+  const texto = archivo.size > TAMANO_MAXIMO_DE_LA_LISTA ? '' : descifrar(new Uint8Array(await archivo.arrayBuffer()));
+  evento.target.value = '';   // para poder abrir otra vez el mismo archivo
+  traerLista(texto);
+};
+
+// De cualquier edición, a la que enseña la página
+const fichaQueSeEnsena = () =>
+  new Map(todosLosTitulos().flatMap(peli => [peli.ficha, ...peli.otrasFichas].map(ficha => [ficha, peli.ficha])));
+
+// Si trae algo distinto de lo que ya hay, no decide por nadie: enseña las diferencias y pregunta
+async function traerLista(texto) {
+  const pedidas = new Set([...texto.matchAll(/TITN=(\d{1,9})/gi)].map(([, ficha]) => Number(ficha)));
+  if (!pedidas.size) return decirEnLaLista('Ahí no hay ninguna lista: no encuentro direcciones del catálogo.');
+
+  decirEnLaLista('Buscando…');
+  await Promise.allSettled(Object.keys(TIPOS).map(cargarTipo));   // en una lista puede haber de todo
+  const porFicha = fichaQueSeEnsena();
+  const nueva = new Set();   // dos ediciones de la misma película cuentan como una
+  let noEncontradas = 0;
+  for (const ficha of pedidas) {
+    if (porFicha.has(ficha)) nueva.add(porFicha.get(ficha));
+    else noEncontradas++;
+  }
+  const traida = {
+    fichas: nueva,
+    version: Number(texto.match(/^Versión: v(\d{1,5})\s*$/m)?.[1]) || 0,
+    nota: noEncontradas ? ' No están en la página: ' + conPuntos(noEncontradas) + '.' : '',
+  };
+
+  const soloEnLaNueva = [...nueva].filter(ficha => !estado.miLista.has(ficha));
+  const soloEnLaMia = [...estado.miLista].filter(ficha => !nueva.has(ficha));
+  if (!nueva.size) return decirEnLaLista('Nada de esa lista está en la página.');
+  if (!estado.miLista.size) return cambiarMiLista(nueva, traida);
+  if (!soloEnLaNueva.length && !soloEnLaMia.length) {
+    cambiarMiLista(nueva, traida);
+    return decirEnLaLista('Es igual que la que ya tienes.' + traida.nota);
+  }
+  decirEnLaLista('');
+  compararListas(traida, soloEnLaNueva, soloEnLaMia);
+}
+
+function compararListas(traida, soloEnLaNueva, soloEnLaMia) {
+  const titulos = new Map(todosLosTitulos().map(peli => [peli.ficha, peli.titulo]));
+  const enLasDos = [...traida.fichas].filter(ficha => estado.miLista.has(ficha));
+
+  porId('comparar-resumen').textContent = [
+    'Iguales en las dos: ' + conPuntos(enLasDos.length) + '.',
+    'Solo en la que abres: ' + conPuntos(soloEnLaNueva.length) + '.',
+    'Solo en la tuya: ' + conPuntos(soloEnLaMia.length) + '.',
+  ].join(' ');
+
+  const grupo = (rotulo, fichas) => {
+    if (!fichas.length) return [];
+    return [crear('h3', '', rotulo), ...fichas.map(ficha => {
+      const casilla = crear('input');
+      casilla.type = 'checkbox';
+      casilla.checked = true;
+      casilla.value = ficha;
+      const renglon = crear('label');
+      renglon.append(casilla, crear('span', '', titulos.get(ficha) ?? 'Ficha ' + ficha));
+      return renglon;
+    })];
+  };
+  porId('comparar-cambios').replaceChildren(
+    ...grupo('Solo en la que abres', soloEnLaNueva),
+    ...grupo('Solo en la tuya', soloEnLaMia),
+  );
+
+  const juntas = new Set([...estado.miLista, ...traida.fichas]);
+  const marcadas = () =>
+    new Set([...enLasDos, ...[...porId('comparar-cambios').querySelectorAll(':checked')].map(casilla => Number(casilla.value))]);
+  const contarMarcadas = () => {
+    porId('comparar-lo-marcado').textContent = 'Quedarme con lo marcado (' + conPuntos(marcadas().size) + ' en total)';
+  };
+  porId('comparar-cambios').onchange = contarMarcadas;
+  contarMarcadas();
+
+  // El número dice cómo quedaría la lista, para no llevarse sorpresas
+  porId('comparar-solo-la-nueva').textContent = 'Usar solo la que abro (' + conPuntos(traida.fichas.size) + ')';
+  porId('comparar-juntar').textContent = 'Juntar las dos (' + conPuntos(juntas.size) + ')';
+  const elegir = cuales => () => { porId('comparar').close(); cambiarMiLista(cuales(), traida); };
+  porId('comparar-solo-la-nueva').onclick = elegir(() => traida.fichas);
+  porId('comparar-juntar').onclick = elegir(() => juntas);
+  porId('comparar-lo-marcado').onclick = elegir(marcadas);
+  porId('comparar-dejarlo').onclick = () => { porId('comparar').close(); decirEnLaLista('Tu lista sigue como estaba.'); };
+  // Si caben, los cambios se ven sin tener que tocar nada
+  porId('comparar').querySelector('details').open = soloEnLaNueva.length + soloEnLaMia.length <= CAMBIOS_QUE_CABEN;
+  porId('comparar').showModal();
+}
+
+const sonIguales = (unas, otras) => unas.size == otras.size && [...unas].every(ficha => otras.has(ficha));
+
+function ponerMiLista(fichas) {
+  estado.miLista = new Set(fichas);
+  guardarMiLista();
+  pintarPestanas();
+  if (estado.pestana == 'mi-lista') buscarDeNuevo();
+}
+
+function cambiarMiLista(fichas, { fichas: lasDelArchivo, version, nota }) {
+  const antes = new Set(estado.miLista);
+  const masFichas = [...fichas].filter(ficha => !antes.has(ficha)).length;
+  const menosFichas = [...antes].filter(ficha => !fichas.has(ficha)).length;
+  ponerMiLista(fichas);
+
+  // Al recuperar un archivo se sigue contando desde su versión. Nunca hacia atrás: si ya se guardó una v02
+  // y se vuelve a la v01, lo siguiente será la v03, para que no haya dos v02 distintas
+  if (version && version >= leerListaGuardada().version && sonIguales(fichas, lasDelArchivo)) {
+    recordarListaGuardada(version, fichas);
+  }
+
+  const cambios = [
+    masFichas && conPuntos(masFichas) + ' más',
+    menosFichas && conPuntos(menosFichas) + ' menos',
+  ].filter(Boolean).join(' y ');
+  decirEnLaLista((cambios ? 'Hecho. Tu lista tiene ahora ' + conPuntos(fichas.size) + (antes.size ? ': ' + cambios : '') + '.' : 'Tu lista sigue como estaba.') + nota);
+  if (cambios && antes.size) ofrecerDeshacer(antes);
+}
+
+function ofrecerDeshacer(antes) {
+  porId('deshacer-lista').hidden = false;
+  porId('deshacer-lista').onclick = () => {
+    ponerMiLista(antes);
+    decirEnLaLista('Deshecho: tu lista vuelve a estar como antes.');
+  };
+}
+
+// Vaciar es lo único que puede dejar a alguien sin nada: se ofrece guardar, se pregunta y aun así se puede deshacer
+porId('vaciar-lista').onclick = () => {
+  const guardada = leerListaGuardada();
+  const yaEstaGuardada = guardada.version && sonIguales(guardada.fichas, estado.miLista);
+  porId('vaciar-resumen').textContent = 'Ahora tiene ' + conPuntos(estado.miLista.size) + '. ' + (yaEstaGuardada
+    ? 'Ya la guardaste en este dispositivo, sin cambios, como ' + nombreDeVersion(guardada.version) + '.'
+    : 'Tal como está, no la has guardado.');
+  porId('vaciar').showModal();
+};
+
+function vaciarMiLista(mensaje) {
+  const antes = new Set(estado.miLista);
+  porId('vaciar').close();
+  ponerMiLista([]);
+  decirEnLaLista(mensaje);
+  ofrecerDeshacer(antes);
+}
+
+porId('vaciar-guardando').onclick = () => {
+  const nombre = guardarMiListaEnTexto();
+  vaciarMiLista('Tu lista está vacía. La de antes está en tus descargas: ' + nombre);
+};
+porId('vaciar-sin-guardar').onclick = () => vaciarMiLista('Tu lista está vacía.');
+porId('vaciar-dejarlo').onclick = () => porId('vaciar').close();
 
 
 /* ---------- 8. Avisos de errores ----------
@@ -1286,17 +1712,6 @@ function abrirAviso(peli) {
   porId('aviso').showModal();
 }
 
-// 20261230194400X: año, mes, día, hora, minuto, segundo e inicial del día, para que cada archivo sea único
-function sello(fecha = new Date()) {
-  const dosCifras = numero => String(numero).padStart(2, '0');
-  const partes = [fecha.getMonth() + 1, fecha.getDate(), fecha.getHours(), fecha.getMinutes(), fecha.getSeconds()];
-  return fecha.getFullYear() + partes.map(dosCifras).join('') + 'DLMXJVS'[fecha.getDay()];
-}
-
-// Windows no admite estos signos en el nombre de un archivo
-const paraNombreDeArchivo = texto =>
-  texto.replace(/[<>:"/\\|?*\u0000-\u001f]/g, ' ').replace(/\s+/g, ' ').slice(0, 60).trim();
-
 // El comentario va el último porque puede ocupar varias líneas: todo lo que siga es suyo
 function escribirTexto({ tipo, comentario, nombre }) {
   return [
@@ -1306,7 +1721,7 @@ function escribirTexto({ tipo, comentario, nombre }) {
     'Qué le pasa: ' + tipo,
     'Gracias a: ' + nombre,
     'Comentario: ' + comentario,
-  ].join('\n').replace(/\r?\n/g, '\r\n') + '\r\n';
+  ].join('\n') + '\n';
 }
 
 function leerTexto(texto) {
@@ -1322,16 +1737,6 @@ function leerTexto(texto) {
     // Windows marca cada fin de línea con dos signos y la casilla cuenta uno: se dejan en uno
     comentario: comentario.join('Comentario:').replace(/\r\n?/g, '\n').trim(),
   };
-}
-
-// El Bloc de notas puede guardar de tres formas. Si se lee con la que no es, las tildes salen rotas
-function descifrar(bytes) {
-  if (bytes[0] == 0xff && bytes[1] == 0xfe) return new TextDecoder('utf-16le').decode(bytes);
-  try {
-    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
-  } catch {
-    return new TextDecoder('windows-1252').decode(bytes);
-  }
 }
 
 porId('aviso-formulario').oninput = () => {
@@ -1357,6 +1762,13 @@ async function enviarAlReceptor(aviso) {
   }
 }
 
+// El receptor solo conoce las fichas de las películas. Para lo demás, el título y la ficha van al principio del comentario
+function paraElReceptor(peli, escrito) {
+  if (!peli.ficha || datos.peliculas.titulos.includes(peli)) return { ficha: String(peli.ficha), ...escrito };
+  const comentario = '[' + peli.titulo + ', ficha ' + peli.ficha + '] ' + escrito.comentario;
+  return { ficha: '', ...escrito, comentario: comentario.slice(0, LETRAS_DEL_COMENTARIO) };
+}
+
 porId('aviso-formulario').onsubmit = async evento => {
   evento.preventDefault();
   const formulario = porId('aviso-formulario');
@@ -1365,7 +1777,7 @@ porId('aviso-formulario').onsubmit = async evento => {
   porId('aviso-enviar').textContent = 'Enviando…';
   decirEnElAviso('Enviando tu aviso. Puede tardar unos segundos.');
 
-  const { recibido, motivo } = await enviarAlReceptor({ ficha: String(enviado.ficha), ...leerCasillas() });
+  const { recibido, motivo } = await enviarAlReceptor(paraElReceptor(enviado, leerCasillas()));
 
   formulario.inert = false;
   porId('aviso-enviar').textContent = 'Enviar';
@@ -1379,28 +1791,23 @@ porId('aviso-formulario').onsubmit = async evento => {
 };
 
 porId('aviso-guardar').onclick = () => {
-  // La marca del principio (\ufeff) avisa al Bloc de notas de que hay tildes
-  const archivo = new Blob(['\ufeff' + escribirTexto(leerCasillas())], { type: 'text/plain' });
-  const enlace = crear('a');
-  enlace.href = URL.createObjectURL(archivo);
-  enlace.download = 'Aviso.' + paraNombreDeArchivo(peliDelAviso.titulo) + '.' + sello() + '.txt';
-  enlace.click();
-  setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);   // si se quita enseguida, algún navegador no llega a bajarlo
-  decirEnElAviso('Guardado en tus descargas: ' + enlace.download);
+  const nombre = guardarComoTexto('Aviso.' + paraNombreDeArchivo(peliDelAviso.titulo), escribirTexto(leerCasillas()));
+  decirEnElAviso('Guardado en tus descargas: ' + nombre);
 };
 
 porId('aviso-abrir').onclick = () => porId('aviso-archivo').click();
 
 porId('aviso-archivo').onchange = async evento => {
   const [archivo] = evento.target.files;
-  if (!archivo || !datos) return;
+  if (!archivo) return;
   const demasiadoGrande = archivo.size > TAMANO_MAXIMO_DEL_TEXTO;
   const leido = demasiadoGrande ? null : leerTexto(descifrar(new Uint8Array(await archivo.arrayBuffer())));
   evento.target.value = '';   // para poder abrir otra vez el mismo archivo
   if (!leido) return decirEnElAviso('Ese archivo no parece un aviso guardado desde esta página.');
 
+  await Promise.allSettled(Object.keys(TIPOS).map(cargarTipo));   // puede ser de cualquier tipo
   const peli = leido.ficha
-    ? [...datos.peliculas, ...datos.series].find(peli => [peli.ficha, ...peli.otrasFichas].includes(Number(leido.ficha)))
+    ? todosLosTitulos().find(peli => [peli.ficha, ...peli.otrasFichas].includes(Number(leido.ficha)))
     : LA_PAGINA;
   if (!peli) return decirEnElAviso('No encuentro esa película. Mira que el número de ficha esté bien.');
 
@@ -1433,48 +1840,82 @@ porId('avisar-en-general').onclick = () => abrirAviso(LA_PAGINA);
 
 /* ---------- 9. Carga de los datos ---------- */
 
+const NADA = { titulos: [], porOrdenAlfabetico: [], artistas: [], generos: [], completo: false, total: 0 };
+const ordenAlfabetico = new Intl.Collator('es').compare;
+
 // Añade a cada título lo que se calcula una sola vez, para que buscar sea rápido
-function prepararTitulo({ titulo, ficha, bibliotecas, personas, generos, portada = false, otras_fichas = [] }) {
+function prepararTitulo({ titulo, ficha, bibliotecas, personas, dirige = [], generos, portada = false, otras_fichas = [] }, colorDeGenero) {
   const tituloSimplificado = simplificar(titulo);
   return {
-    titulo, ficha, bibliotecas, generos, portada,
+    titulo, ficha, bibliotecas, dirige, generos, portada, colorDeGenero,
     otrasFichas: otras_fichas,
-    artistas: personas,
+    reparto: personas,
+    artistas: dirige.length ? [...personas, ...dirige] : personas,   // se busca igual por quien actúa que por quien dirige
     tituloSimplificado,
     claveAlfabetica: claveAlfabetica(tituloSimplificado),
     azar: Math.random(),   // la portada sale en otro orden cada vez que se abre la página
   };
 }
 
-async function cargarDatos() {
-  // El «?formato=2» evita que un navegador mezcle esta página con el pelis.json antiguo que tenga guardado.
-  // Hay que subir el número si cambia la forma del archivo, no si solo cambian las películas
-  const respuesta = await fetch('pelis.json?formato=2');
-  if (!respuesta.ok) throw new Error('pelis.json: error ' + respuesta.status);
-  const archivo = await respuesta.json();
-  ponerAlDiaMiLista(archivo);
+async function descargar(archivo) {
+  const respuesta = await fetch(archivo);
+  if (!respuesta.ok) throw new Error(archivo + ': error ' + respuesta.status);
+  return respuesta.json();
+}
 
-  const peliculas = archivo.peliculas.map(prepararTitulo);
-  const series = archivo.series.map(prepararTitulo);
-  const ordenAlfabetico = new Intl.Collator('es').compare;
-  const artistas = new Set([...peliculas, ...series].flatMap(peli => peli.artistas));
-
-  datos = {
-    peliculas,
-    series,
-    artistas: [...artistas].sort(ordenAlfabetico),
-    generos: archivo.generos.map(genero => genero.nombre).sort(ordenAlfabetico),
-    colorDeGenero: new Map(archivo.generos.map(genero => [genero.nombre, genero.color])),
+function prepararTipo({ generos, titulos, total }, completo) {
+  const colorDeGenero = new Map(generos.map(genero => [genero.nombre, genero.color]));
+  const preparados = titulos.map(titulo => prepararTitulo(titulo, colorDeGenero));
+  // Con su forma sin tildes ya hecha: al escribir se comparan miles de nombres por cada letra
+  const paraLaCasilla = nombres => nombres.sort(ordenAlfabetico)
+    .map(nombre => ({ nombre, simplificado: simplificar(nombre) }));
+  return {
+    titulos: preparados,
+    porOrdenAlfabetico: [...preparados].sort((a, b) => a.claveAlfabetica < b.claveAlfabetica ? -1 : 1),
+    artistas: paraLaCasilla([...new Set(preparados.flatMap(peli => peli.artistas))]),
+    generos: paraLaCasilla(generos.map(genero => genero.nombre)),
+    completo,
+    total: total ?? titulos.length,
   };
 }
 
+const cargas = {};   // cada archivo se pide una sola vez, aunque se toque el botón varias
+
+function cargarTipo(nombre) {
+  cargas[nombre] ??= (async () => {
+    const archivo = await descargar(TIPOS[nombre].archivo);
+    const titulos = archivo.titulos ?? archivo.peliculas;
+    ponerAlDiaMiLista(titulos);
+    datos[nombre] = prepararTipo({ generos: archivo.generos, titulos }, true);
+  })().catch(error => {
+    delete cargas[nombre];   // para poder intentarlo otra vez
+    throw error;
+  });
+  return cargas[nombre];
+}
+
+pintarPestanas();
+const todasLasPeliculas = cargarTipo('peliculas');
+
+// La portada pesa muy poco y llega enseguida: con mala conexión, hay algo que ver mientras viaja lo demás
 try {
-  await cargarDatos();
-  pintarPestanas();
+  const portada = prepararTipo(await descargar('portada.json?formato=1'), false);
+  datos.peliculas ??= portada;
   pintar();
 } catch (error) {
+  console.error(error);   // no pasa nada: se verá cuando lleguen todas
+}
+
+try {
+  const eraPortada = new Map(datos.peliculas?.titulos.map(peli => [peli.ficha, peli.azar]));
+  await todasLasPeliculas;
+  // El mismo orden que ya se estaba viendo: si no, las películas saltarían de sitio al llegar las demás
+  for (const peli of datos.peliculas.titulos) peli.azar = eraPortada.get(peli.ficha) ?? peli.azar;
+  pintarPestanas();
+  if (estado.pestana == 'peliculas') pintar();
+} catch (error) {
   console.error(error);   // para quien mire la consola; a la persona se le dice qué puede hacer
-  porId('recuento').textContent = 'No se ha podido cargar la lista. Recarga la página.';
+  if (estado.pestana == 'peliculas') pintarEspera('No se ha podido cargar la lista. Recarga la página.');
 }
 </script>
 </body>
