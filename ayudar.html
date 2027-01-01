@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<!--
+  CÓMO AYUDAR · tareas pequeñas para quien quiera echar una mano en Pelis de la biblioteca
+
+  Se abre desde los huecos del muro (gracias.html). Comparte con él los estilos, en paginas.css.
+  Se puede probar con doble clic, pero cuidado: «Enviar» envía de verdad, también desde tu ordenador.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo ayudar · Pelis de la biblioteca</title>
+<meta name="description" content="Tareas pequeñas para mejorar Pelis de la biblioteca. Sin registrarse y sin compromiso.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b3122b'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="paginas.css">
+</head>
+
+<body>
+<header>
+  <div class="ancho">
+    <a href="gracias.html">← Volver al muro</a>
+    <h1>Cómo ayudar</h1>
+    <p>Elige lo que te apetezca y déjalo cuando quieras. No hace falta registrarse ni saber informática.</p>
+  </div>
+</header>
+
+<main>
+  <section id="generos" aria-labelledby="generos-rotulo">
+    <div class="ancho">
+      <h2 id="generos-rotulo">¿De qué va?</h2>
+      <p>Algunos títulos nos llegaron sin género, así que no salen al buscar comedias o dramas. Y otros ni siquiera son películas: son documentales o teatro. Te enseñamos un título y tú dices qué es.</p>
+      <p>Son cinco títulos. Míralos sin prisa, investiga lo que haga falta y contesta en el orden que quieras. Si alguno no te dice nada, te damos otro.</p>
+      <p>Todo se guarda solo en tu dispositivo: puedes salir y seguir otro día. También puedes guardarlo en un archivo de texto, rellenarlo con calma y volver a abrirlo aquí.</p>
+      <p id="estado-del-juego" aria-live="polite"></p>
+      <div class="fila">
+        <button class="boton principal" id="empezar">Empezar</button>
+        <button class="boton" id="guardar-texto" hidden>Guardar en texto</button>
+        <button class="boton" id="abrir-texto">Abrir un texto guardado</button>
+        <button class="boton" id="deshacer" hidden>Deshacer</button>
+        <input type="file" id="archivo" accept=".txt,text/plain" hidden>
+      </div>
+
+      <div id="juego" hidden>
+        <button class="boton" id="salir">Salir</button>
+        <div id="pregunta">
+          <p class="menor" id="por-donde-vamos"></p>
+          <!-- tabindex: al cambiar de título, el lector de pantalla y el teclado vuelven aquí -->
+          <h3 id="titulo" tabindex="-1"></h3>
+          <p id="pistas"></p>
+          <p><a id="ver-ficha" target="_blank" rel="noopener">Ver la ficha en el catálogo</a></p>
+          <fieldset>
+            <legend>Es una película. Elige hasta tres géneros:</legend>
+            <div class="opciones" id="opciones-de-genero"></div>
+          </fieldset>
+          <fieldset>
+            <legend>O es otra cosa:</legend>
+            <div class="opciones" id="opciones-de-tipo"></div>
+          </fieldset>
+          <fieldset>
+            <legend>¿La has visto? <span class="opcional">(si quieres)</span></legend>
+            <div class="opciones" id="opciones-de-vista"></div>
+          </fieldset>
+          <label for="nota">Cuéntanos lo que quieras <span class="opcional">(si quieres)</span></label>
+          <textarea id="nota" maxlength="500" aria-describedby="nota-cuenta nota-ayuda"></textarea>
+          <p class="menor" id="nota-cuenta"></p>
+          <p class="menor" id="nota-ayuda">Dudas, matices, dónde lo has mirado… Puedes escribir aquí aunque no sepas el género. No se publica.</p>
+          <div class="fila">
+            <button class="boton" id="atras">← Atrás</button>
+            <button class="boton principal" id="adelante">Adelante →</button>
+            <button class="boton" id="no-la-conozco">No la conozco, otra</button>
+            <button class="boton" id="terminar-ya">Repasar y enviar</button>
+          </div>
+        </div>
+
+        <form id="envio" hidden>
+          <h3 id="envio-rotulo" tabindex="-1">Esto es lo que has dicho</h3>
+          <p class="menor" id="envio-aclaracion"></p>
+          <ul id="repaso"></ul>
+          <label for="nombre-generos">Tu nombre o apodo, si quieres salir en el muro</label>
+          <input type="text" id="nombre-generos" maxlength="60" autocomplete="off">
+          <p class="menor">Se verá en la página. En blanco, es anónimo.</p>
+          <div class="fila">
+            <button type="button" class="boton" id="corregir">← Atrás</button>
+            <button class="boton principal" id="enviar">Enviar</button>
+            <button type="button" class="boton" id="no-enviar">Borrar y empezar otra vez</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section id="misterio" class="suave" aria-labelledby="misterio-rotulo">
+    <div class="ancho">
+      <h2 id="misterio-rotulo">El DVD sin título</h2>
+      <p>En nuestra lista hay uno que se quedó en blanco. Está en 29 bibliotecas y salen Simon Pegg, Nick Frost, Martin Freeman y Bill Nighy. Tiene comedia, acción, policías y ciencia ficción.</p>
+      <p>Una pista: quizá no sea una sola película. <a href="https://gestiona3.madrid.org/biblio_publicas/cgi-bin/abnetopac?TITN=1849796" target="_blank" rel="noopener">Mirar la ficha</a> no es hacer trampa.</p>
+      <form id="formulario-misterio">
+        <label for="respuesta">¿Cómo se llama?</label>
+        <input type="text" id="respuesta" maxlength="200" required autocomplete="off">
+        <p></p>
+        <label for="nombre-misterio">Tu nombre o apodo, si quieres salir en el muro</label>
+        <input type="text" id="nombre-misterio" maxlength="60" autocomplete="off">
+        <p class="menor">Se verá en la página. En blanco, es anónimo.</p>
+        <button class="boton principal">Enviar</button>
+        <p id="estado-del-misterio" aria-live="polite"></p>
+      </form>
+    </div>
+  </section>
+
+  <section id="probar" aria-labelledby="probar-rotulo">
+    <div class="ancho">
+      <h2 id="probar-rotulo">Enséñasela a alguien</h2>
+      <p>Mejor a quien no se lleve bien con los ordenadores. Dile solo: «Busca una peli que te apetezca». No le ayudes, y fíjate en dónde duda.</p>
+      <p>Después cuéntanoslo en la <a href="index.html">página principal</a>, al final, con «Avísanos». Eso que a ti te parece una tontería es justo lo que no vemos.</p>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="ancho">
+    <p>Lo que envías se revisa antes de publicarlo y no se contesta. No escribas teléfonos, correos ni direcciones.</p>
+  </div>
+</footer>
+
+<script type="module">
+/* ============================================================
+   PROGRAMA
+   1. «¿De qué va?»: enseña títulos sin género y junta las respuestas en un solo envío.
+   2. «El DVD sin título»: envía lo que se escriba.
+   Los dos usan el mismo receptor que «Avisar de un error», para revisar todo en un solo sitio.
+   ============================================================ */
+
+// Direcciones completas: así la página también funciona con doble clic, sin montar un servidor
+const PELIS = 'https://pelis-biblioteca.github.io/pelis.json?formato=3';
+const FICHA = 'https://gestiona3.madrid.org/biblio_publicas/cgi-bin/abnetopac?TITN=';
+const RECEPTOR = 'https://script.google.com/macros/s/AKfycbyhP0dHF8_HBVc4MIQdJWoIcLBApPO79KAzCH5qsETEr0riMpXTS_yEu9GvoOF8ii3_/exec';
+
+// Pocos, para que dé gusto acabar, y todos en un envío, porque el receptor solo admite 60 por hora.
+// Si se cambia, hay que cambiar también el «cinco» de los textos
+const TITULOS_POR_RONDA = 5;
+const GENEROS_COMO_MUCHO = 3;
+const ENTRE_LOS_MAS_VISTOS = 200; // se sortea entre los que están en más bibliotecas: arreglarlos ayuda a más gente
+const OTRAS_COSAS = ['Documental', 'Teatro, ópera o concierto', 'Serie', 'Corto'];
+const VISTA = ['Sí', 'A medias', 'No'];  // ayuda a saber cuánto fiarse de cada respuesta
+const LETRAS_DE_LA_NOTA = 500;
+const LETRAS_DEL_COMENTARIO = 1000;      // lo máximo que admite el receptor en cada envío
+const CLAVE_A_MEDIAS = 'generos-a-medias'; // la ronda sin enviar, para poder salir y seguir otro día
+const TAMANO_MAXIMO_DEL_TEXTO = 20000;  // en bytes: de sobra para cinco títulos
+const CLAVE_HECHOS = 'generos-hechos';   // fichas ya contestadas en este dispositivo, para no repetirlas
+const FICHA_SIN_TITULO = '1849796';
+
+const porId = id => document.getElementById(id);
+
+let sinGenero = new Map(); // todos los títulos sin género, por su número de ficha
+let opciones = [];        // todo lo que se puede contestar: los géneros y OTRAS_COSAS
+let pendientes = [];      // títulos sin género que aún pueden salir
+let ronda = [];           // los cinco títulos de ahora: [{ peli, elegido: Set de 'Drama'…, vista: 'Sí', nota: '' }]
+let posicion = 0;         // cuál se está viendo. Si vale ronda.length, se está en el repaso final
+
+/* Cada archivo lleva ronda, versión y fecha: «De qué va - ronda 1.v02.20270101151300V.txt».
+   v00 es el planteamiento, con los títulos sin contestar. Después la versión solo sube si algo ha cambiado,
+   como en «Mi lista»: entre dos archivos con la misma ronda y versión, da igual cuál se borre */
+let numeroDeRonda = 1;    // sin él, el v00 de una ronda y el de la siguiente se confundirían
+let guardado = null;      // el último archivo guardado o abierto: { version, huella }
+let versionMasAlta = -1;  // para no repetir un número aunque se abra un archivo antiguo
+
+// Una nota sin género también vale: «la vi y no sabría decirte» es una respuesta
+const estaContestado = ({ elegido, nota }) => elegido.size > 0 || nota.trim() != '';
+const contestados = () => ronda.filter(estaContestado);
+
+
+/* ---------- Envío ---------- */
+
+// Devuelve { recibido, motivo }. Va como texto sin más: con otro formato el navegador pediría
+// un permiso previo que Apps Script no sabe contestar
+async function enviar(aviso) {
+  try {
+    const respuesta = await fetch(RECEPTOR, {
+      method: 'POST',
+      body: JSON.stringify(aviso),
+      signal: AbortSignal.timeout(45000),   // Google a veces tarda en despertar
+    });
+    return await respuesta.json();
+  } catch (error) {
+    console.error(error);
+    return { recibido: false, motivo: 'No hay respuesta. Mira si tienes conexión y vuelve a pulsar «Enviar».' };
+  }
+}
+
+
+/* ---------- 1. ¿De qué va? ---------- */
+
+const decir = texto => { porId('estado-del-juego').textContent = texto; };
+
+function leerHechos() {
+  try { return new Set(JSON.parse(localStorage.getItem(CLAVE_HECHOS)) ?? []); }
+  catch { return new Set(); }   // sin permiso para guardar, lo peor es que alguno se repita
+}
+
+function apuntarHechos(fichas) {
+  try { localStorage.setItem(CLAVE_HECHOS, JSON.stringify([...leerHechos(), ...fichas])); } catch {}
+}
+
+// Lo que hay que recordar de la ronda. Se usa para guardar en el dispositivo y para «Deshacer»
+const copiarRonda = () => ({
+  posicion,
+  nombre: porId('nombre-generos').value,
+  numeroDeRonda, guardado, versionMasAlta,
+  ronda: ronda.map(({ peli, elegido, vista, nota }) => ({ ficha: peli.ficha, elegido: [...elegido], vista, nota })),
+});
+
+// Devuelve si lo ha conseguido, para no prometer que está guardado cuando no lo está
+function guardarRonda() {
+  try { localStorage.setItem(CLAVE_A_MEDIAS, JSON.stringify(copiarRonda())); return true; }
+  catch { return false; }
+}
+
+function leerRonda() {
+  try { return JSON.parse(localStorage.getItem(CLAVE_A_MEDIAS)); }
+  catch { return null; }
+}
+
+// Solo vuelven los títulos que siguen sin género: entre un día y otro, alguien puede haberlos arreglado
+function ponerRonda(guardada) {
+  ronda = guardada.ronda.filter(({ ficha }) => sinGenero.has(ficha)).slice(0, TITULOS_POR_RONDA)
+    .map(({ ficha, elegido, vista = '', nota = '' }) => ({ peli: sinGenero.get(ficha), elegido: new Set(elegido), vista, nota }));
+  pendientes = pendientes.filter(peli => !ronda.some(titulo => titulo.peli == peli));
+  completarRonda();
+  posicion = Math.min(guardada.posicion, ronda.length);
+  porId('nombre-generos').value = guardada.nombre ?? '';
+  numeroDeRonda = guardada.numeroDeRonda ?? 1;
+  guardado = guardada.guardado ?? null;
+  versionMasAlta = guardada.versionMasAlta ?? -1;
+}
+
+// Los cinco salen de una vez: así se pueden mirar todos y guardarlos en texto antes de contestar
+function completarRonda() {
+  while (ronda.length < TITULOS_POR_RONDA) {
+    const nuevo = sortear();
+    if (!nuevo) break;
+    ronda.push(nuevo);
+  }
+}
+
+function crearOpciones(donde, nombres, alTocar) {
+  for (const nombre of nombres) {
+    const boton = document.createElement('button');
+    boton.type = 'button';
+    boton.textContent = nombre;
+    boton.onclick = () => alTocar(nombre);
+    porId(donde).append(boton);
+  }
+}
+
+function elegir(nombre) {
+  const { elegido } = ronda[posicion];
+  const esOtraCosa = OTRAS_COSAS.includes(nombre);
+  if (elegido.has(nombre)) {
+    elegido.delete(nombre);
+  } else {
+    // O es una película con sus géneros, o es otra cosa: las dos a la vez no tendría sentido
+    for (const otro of [...elegido]) {
+      if (esOtraCosa || OTRAS_COSAS.includes(otro)) elegido.delete(otro);
+    }
+    if (elegido.size < GENEROS_COMO_MUCHO) elegido.add(nombre);
+  }
+  guardarRonda();
+  pintarBotones();
+}
+
+// Tocar otra vez la misma opción la quita
+function decirSiLaHaVisto(opcion) {
+  const titulo = ronda[posicion];
+  titulo.vista = titulo.vista == opcion ? '' : opcion;
+  guardarRonda();
+  pintarBotones();
+}
+
+porId('nota').oninput = () => {
+  ronda[posicion].nota = porId('nota').value;
+  guardarRonda();
+  contarCaracteres();
+};
+
+// «Llevas 248 de 500 caracteres. Quedan 252.» Igual que en «Avisar de un error»
+function contarCaracteres() {
+  const lleva = porId('nota').value.length;
+  porId('nota-cuenta').textContent =
+    'Llevas ' + lleva + ' de ' + LETRAS_DE_LA_NOTA + ' caracteres. Quedan ' + (LETRAS_DE_LA_NOTA - lleva) + '.';
+}
+
+function pintarBotones() {
+  const { elegido, vista } = ronda[posicion];
+  for (const boton of document.querySelectorAll('.opciones button')) {
+    boton.setAttribute('aria-pressed', elegido.has(boton.textContent) || vista == boton.textContent);
+  }
+  porId('atras').disabled = posicion == 0;
+}
+
+// Saca un título al azar de los pendientes. Si no quedan, devuelve null
+function sortear() {
+  if (!pendientes.length) return null;
+  const sorteo = Math.floor(Math.random() * Math.min(ENTRE_LOS_MAS_VISTOS, pendientes.length));
+  return { peli: pendientes.splice(sorteo, 1)[0], elegido: new Set(), vista: '', nota: '' };
+}
+
+// Enseña lo que toque según «posicion»: un título o el repaso. Se puede pasar de largo sin contestar
+function pintar() {
+  guardarRonda();
+  porId('empezar').hidden = true;
+  porId('guardar-texto').hidden = !ronda.length;
+  porId('juego').hidden = !ronda.length;
+  if (!ronda.length) return decir('No quedan más títulos sin género. ¡Gracias!');
+  if (posicion == ronda.length) return repasar();
+
+  const { peli } = ronda[posicion];
+  const pistas = [];
+  if (peli.dirige?.length) pistas.push('Dirige: ' + peli.dirige.join(', ') + '.');
+  if (peli.personas.length) pistas.push('Con ' + peli.personas.slice(0, 5).join(', ') + '.');
+  porId('por-donde-vamos').textContent = 'Vas por el título ' + (posicion + 1) + ' de los ' + ronda.length + '. ' + cuantosLlevo();
+  porId('titulo').textContent = peli.titulo;
+  porId('pistas').textContent = pistas.join(' ') || 'No sabemos quién sale ni quién dirige.';
+  porId('ver-ficha').href = FICHA + peli.ficha;
+  porId('nota').value = ronda[posicion].nota;
+  contarCaracteres();
+  pintarBotones();
+  porId('pregunta').hidden = false;
+  porId('envio').hidden = true;
+  porId('titulo').focus();
+}
+
+function cuantosLlevo() {
+  const cuantos = contestados().length;
+  return cuantos ? 'Has contestado ' + cuantos + '.' : 'Aún no has contestado ninguno.';
+}
+
+function repasar() {
+  porId('repaso').replaceChildren(...ronda.map(titulo => {
+    const { peli, elegido, vista, nota } = titulo;
+    const dicho = [[...elegido].join(', '), vista && 'vista: ' + vista.toLowerCase(), nota.trim() && '«' + nota.trim() + '»'];
+    const linea = document.createElement('li');
+    linea.textContent = peli.titulo + ': ' + (estaContestado(titulo) ? dicho.filter(Boolean).join('. ') : 'sin contestar');
+    return linea;
+  }));
+  const cuantos = contestados().length;
+  porId('envio-aclaracion').textContent =
+    !cuantos ? 'Para enviar, contesta al menos uno.' :
+    cuantos < ronda.length ? 'Solo se envía lo contestado. Lo demás se queda aquí, por si quieres seguir.' : '';
+  porId('enviar').disabled = !cuantos;
+  porId('pregunta').hidden = true;
+  porId('envio').hidden = false;
+  porId('envio-rotulo').focus();
+}
+
+// Cierra el recuadro y deja el botón de empezar con el texto que toque
+function cerrarJuego(textoDelBoton) {
+  porId('juego').hidden = true;
+  porId('guardar-texto').hidden = true;
+  porId('empezar').textContent = textoDelBoton;
+  porId('empezar').hidden = false;
+  porId('empezar').focus();
+}
+
+if (leerRonda()) porId('empezar').textContent = 'Seguir por donde iba';
+
+// Descarga la lista la primera vez que hace falta. Devuelve si se puede seguir
+async function cargar() {
+  if (sinGenero.size) return true;
+  decir('Cargando los títulos…');
+  try {
+    const respuesta = await fetch(PELIS);
+    if (!respuesta.ok) throw new Error('Error ' + respuesta.status);
+    const { generos, peliculas } = await respuesta.json();
+    const hechos = leerHechos();
+    sinGenero = new Map(peliculas.filter(peli => peli.titulo && !peli.generos.length).map(peli => [peli.ficha, peli]));
+    pendientes = [...sinGenero.values()]
+      .filter(peli => !hechos.has(peli.ficha))
+      .sort((a, b) => b.bibliotecas - a.bibliotecas);
+    const nombres = generos.map(genero => genero.nombre);
+    opciones = [...nombres, ...OTRAS_COSAS];
+    crearOpciones('opciones-de-genero', nombres, elegir);
+    crearOpciones('opciones-de-tipo', OTRAS_COSAS, elegir);
+    crearOpciones('opciones-de-vista', VISTA, decirSiLaHaVisto);
+    ponerRonda(leerRonda() ?? { posicion: 0, ronda: [] });
+    decir('');
+    return true;
+  } catch (error) {
+    console.error(error);
+    decir('No se han podido cargar los títulos. Mira si tienes conexión y vuelve a probar.');
+    return false;
+  }
+}
+
+porId('empezar').onclick = async () => {
+  porId('empezar').disabled = true;
+  if (await cargar()) { decir(''); pintar(); }
+  porId('empezar').disabled = false;
+};
+
+porId('adelante').onclick = () => { posicion++; pintar(); };
+porId('atras').onclick = () => { posicion--; pintar(); };
+porId('corregir').onclick = () => { posicion = ronda.length - 1; pintar(); };
+porId('terminar-ya').onclick = () => { posicion = ronda.length; pintar(); };
+porId('nombre-generos').oninput = guardarRonda;
+
+porId('no-la-conozco').onclick = () => {
+  const otra = sortear();
+  ronda.splice(posicion, 1, ...(otra ? [otra] : []));
+  pintar();
+};
+
+porId('salir').onclick = () => {
+  const guardado = guardarRonda();
+  cerrarJuego('Seguir por donde iba');
+  decir(guardado
+    ? 'Guardado en este dispositivo. Todavía no se ha enviado: puedes seguir cuando quieras.'
+    : 'Este navegador no deja guardar. Usa «Guardar en texto» antes de cerrar la página.');
+};
+
+porId('no-enviar').onclick = () => {
+  for (const titulo of ronda) Object.assign(titulo, { elegido: new Set(), vista: '', nota: '' });
+  posicion = 0;
+  pintar();
+};
+
+
+/* --- Guardar en texto y volver a abrirlo. Las mismas reglas que en la página principal --- */
+
+const simplificar = texto => texto.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+// 20270101145400V: fecha, hora e inicial del día, para que los archivos se ordenen solos
+function sello(fecha = new Date()) {
+  const dosCifras = numero => String(numero).padStart(2, '0');
+  const partes = [fecha.getMonth() + 1, fecha.getDate(), fecha.getHours(), fecha.getMinutes(), fecha.getSeconds()];
+  return fecha.getFullYear() + partes.map(dosCifras).join('') + 'DLMXJVS'[fecha.getDay()];
+}
+
+const nombreDeVersion = version => 'v' + String(version).padStart(2, '0');   // v00, v01… v99, v100
+
+// Un número corto que cambia si cambia cualquier respuesta. Va en el archivo: así, al abrirlo,
+// se sabe si alguien lo ha rellenado a mano. El orden no cuenta
+function calcularHuella() {
+  const contenido = [
+    ...ronda.map(({ peli, elegido, vista, nota }) =>
+      peli.ficha + '=' + [...elegido].sort().join('+') + vista + nota.trim().replace(/\s+/g, ' ')).sort(),
+    porId('nombre-generos').value.trim(),
+  ].join('|');
+  let huella = 0;
+  for (const letra of contenido) huella = (huella * 31 + letra.codePointAt(0)) >>> 0;
+  return huella.toString(16).padStart(8, '0');
+}
+
+// El archivo explica cómo rellenarlo: quien lo abra dentro de un mes no se acordará
+function escribirTexto(version, huella) {
+  return [
+    '¿DE QUÉ VA? · Pelis de la biblioteca',
+    '',
+    'Escribe detrás de «Respuesta:» y guarda el archivo. Después ábrelo en la página, en «Cómo ayudar».',
+    'Si es una película, hasta ' + GENEROS_COMO_MUCHO + ' géneros, separados con +. Por ejemplo: Drama + Suspense',
+    'Géneros: ' + opciones.filter(opcion => !OTRAS_COSAS.includes(opcion)).join(' / '),
+    'Si es otra cosa, una sola: ' + OTRAS_COSAS.join(' / '),
+    'En «Nota» caben ' + LETRAS_DE_LA_NOTA + ' caracteres, en varias líneas: dudas, matices, dónde lo has mirado… No se publica.',
+    '',
+    'Ronda: ' + numeroDeRonda,
+    'Versión: ' + nombreDeVersion(version),
+    'Huella (no la cambies, sirve para saber si hay algo nuevo): ' + huella,
+    '',
+    'Nombre para el muro, si quieres salir: ' + porId('nombre-generos').value.trim(),
+    ...ronda.flatMap(({ peli, elegido, vista, nota }) => [
+      '',
+      'Título: ' + peli.titulo,
+      'Catálogo: ' + FICHA + peli.ficha,
+      'Ficha: ' + peli.ficha,
+      'Respuesta: ' + [...elegido].join(' + '),
+      '¿La has visto? (' + VISTA.join(' / ') + '): ' + vista,
+      // El espacio evita que una nota que empiece por «Título:» parezca el título siguiente
+      'Nota: ' + nota.trim().replace(/^Título:/gm, ' Título:'),
+    ]),
+  ].join('\n').replace(/\n/g, '\r\n') + '\r\n';   // Windows espera \r\n en cada línea
+}
+
+// Devuelve { guardada, dudas, cortadas }: lo entendido, lo que no y las notas que no cabían. Lo que llega es solo texto: nunca se ejecuta
+function leerTexto(texto) {
+  const guardada = { posicion: 0, ronda: [], nombre: '' };
+  const dudas = [];
+  const cortadas = [];   // notas demasiado largas: se avisa, para que nadie crea que ha ido entera
+  const campo = (trozo, nombre) => trozo.match(new RegExp('^' + nombre + '[^:\\n]*:(.*)$', 'mi'))?.[1].trim() ?? '';
+  const [cabecera, ...titulos] = texto.replace(/\r\n?/g, '\n').split(/^(?=Título:)/m);
+  guardada.nombre = campo(cabecera, 'Nombre para el muro').slice(0, 60);
+  guardada.numeroDeRonda = Number(campo(cabecera, 'Ronda').match(/^\d{1,5}$/)?.[0]) || 1;
+  const version = Number(campo(cabecera, 'Versión').match(/^v(\d{1,5})$/)?.[1] ?? -1);
+  guardada.guardado = version < 0 ? null : { version, huella: campo(cabecera, 'Huella') };
+  // Nunca hacia atrás: si de esta ronda ya se guardó la v03 y se abre la v01, la siguiente es la v04
+  guardada.versionMasAlta = guardada.numeroDeRonda == numeroDeRonda ? Math.max(version, versionMasAlta) : version;
+  for (const trozo of titulos) {
+    const ficha = Number(campo(trozo, 'Ficha'));
+    if (!sinGenero.has(ficha)) { dudas.push(campo(trozo, 'Título').slice(0, 80) + ' (ya tiene género o no está en la lista)'); continue; }
+    if (guardada.ronda.some(titulo => titulo.ficha == ficha)) continue;
+    const elegido = [];
+    for (const escrito of campo(trozo, 'Respuesta').split('+').filter(parte => parte.trim())) {
+      // Sin tildes ni mayúsculas: quien escribe a mano no tiene por qué ponerlo igual
+      const opcion = opciones.find(opcion => simplificar(opcion) == simplificar(escrito));
+      if (opcion) elegido.push(opcion);
+      else dudas.push('«' + escrito.trim().slice(0, 40) + '»');
+    }
+    const otraCosa = elegido.find(opcion => OTRAS_COSAS.includes(opcion));
+    const vistaEscrita = campo(trozo, '¿La has visto');
+    const vista = VISTA.find(opcion => simplificar(opcion) == simplificar(vistaEscrita)) ?? '';
+    if (vistaEscrita && !vista) dudas.push('«' + vistaEscrita.slice(0, 40) + '»');
+    // La nota va la última porque puede ocupar varias líneas: todo lo que siga es suyo
+    const notaEntera = trozo.split(/^Nota:/m).slice(1).join('Nota:').trim();
+    const nota = notaEntera.slice(0, LETRAS_DE_LA_NOTA);
+    if (notaEntera != nota) cortadas.push(sinGenero.get(ficha).titulo);
+    guardada.ronda.push({ ficha, vista, nota, elegido: otraCosa ? [otraCosa] : [...new Set(elegido)].slice(0, GENEROS_COMO_MUCHO) });
+  }
+  return { guardada, dudas, cortadas };
+}
+
+// El Bloc de notas puede guardar de tres formas. Si se lee con la que no es, las tildes salen rotas
+function descifrar(bytes) {
+  if (bytes[0] == 0xff && bytes[1] == 0xfe) return new TextDecoder('utf-16le').decode(bytes);
+  try { return new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { return new TextDecoder('windows-1252').decode(bytes); }
+}
+
+porId('guardar-texto').onclick = () => {
+  const huella = calcularHuella();
+  const esLaPrimera = versionMasAlta < 0;
+  const haCambiado = huella != guardado?.huella;
+  const version = esLaPrimera ? (contestados().length ? 1 : 0) : haCambiado ? versionMasAlta + 1 : guardado.version;
+  const cambios =
+    version == 0 && esLaPrimera ? 'Es el planteamiento, sin contestar.' :
+    esLaPrimera ? 'Es la primera que guardas de esta ronda.' :
+    haCambiado ? 'Ha cambiado desde la ' + nombreDeVersion(guardado.version) + '.' :
+    'No ha cambiado: es igual que la ' + nombreDeVersion(version) + '. Te basta con un archivo de los dos.';
+
+  // La marca del principio (\ufeff) avisa al Bloc de notas de que hay tildes
+  const archivo = new Blob(['\ufeff' + escribirTexto(version, huella)], { type: 'text/plain' });
+  const enlace = document.createElement('a');
+  enlace.href = URL.createObjectURL(archivo);
+  enlace.download = 'De qué va - ronda ' + numeroDeRonda + '.' + nombreDeVersion(version) + '.' + sello() + '.txt';
+  enlace.click();
+  setTimeout(() => URL.revokeObjectURL(enlace.href), 10000);   // si se quita enseguida, algún navegador no llega a bajarlo
+  guardado = { version, huella };
+  versionMasAlta = Math.max(versionMasAlta, version);
+  guardarRonda();
+  decir(cambios + ' Está en tus descargas: ' + enlace.download);
+};
+
+let antesDeAbrir = null;   // para «Deshacer»: abrir un texto sustituye lo que hubiera
+
+porId('abrir-texto').onclick = () => porId('archivo').click();
+
+porId('archivo').onchange = async evento => {
+  const [archivo] = evento.target.files;
+  if (!archivo) return;
+  const texto = archivo.size > TAMANO_MAXIMO_DEL_TEXTO ? '' : descifrar(new Uint8Array(await archivo.arrayBuffer()));
+  evento.target.value = '';   // para poder abrir otra vez el mismo archivo
+  if (!await cargar()) return;
+  const { guardada, dudas, cortadas } = leerTexto(texto);
+  if (!guardada.ronda.length) {
+    return decir(dudas.length ? 'Esos títulos ya tienen género. ¡Gracias igualmente!' : 'Ese archivo no parece guardado desde aquí.');
+  }
+  antesDeAbrir = contestados().length ? copiarRonda() : null;
+  ponerRonda(guardada);
+  pintar();
+  porId('deshacer').hidden = !antesDeAbrir;
+  decir('Texto abierto. ' + cuantosLlevo() + (dudas.length ? ' No he entendido esto: ' + dudas.join(', ') + '.' : '') +
+    (cortadas.length ? ' Ojo: la nota pasaba de ' + LETRAS_DE_LA_NOTA + ' caracteres y se ha cortado en: ' + cortadas.join(', ') + '.' : ''));
+};
+
+porId('deshacer').onclick = () => {
+  // Si entre medias se guardó algún archivo de esta ronda, su número ya está gastado
+  const gastada = antesDeAbrir.numeroDeRonda == numeroDeRonda ? versionMasAlta : -1;
+  ponerRonda({ ...antesDeAbrir, versionMasAlta: Math.max(antesDeAbrir.versionMasAlta, gastada) });
+  porId('deshacer').hidden = true;
+  decir('Está como antes de abrir el texto.');
+  pintar();
+};
+
+// «1139665 = Documental | vista: Sí | nota: …». Un título por línea, para que también lo pueda leer un programa
+const enUnaLinea = ({ peli, elegido, vista, nota }) => [
+  peli.ficha + ' = ' + ([...elegido].join(' + ') || 'no lo sabe'),
+  vista && 'vista: ' + vista,
+  nota.trim() && 'nota: ' + nota.trim().replace(/\s+/g, ' '),
+].filter(Boolean).join(' | ');
+
+// Casi siempre cabe todo en un envío. Con notas largas, se reparte en varios sin partir ningún título
+function repartir(lineas) {
+  const envios = [];
+  for (const linea of lineas) {
+    const junto = (envios.at(-1) ?? 'GÉNEROS') + '\n' + linea;
+    if (envios.length && junto.length <= LETRAS_DEL_COMENTARIO) envios[envios.length - 1] = junto;
+    else envios.push('GÉNEROS\n' + linea);
+  }
+  return envios;
+}
+
+porId('envio').onsubmit = async evento => {
+  evento.preventDefault();
+  const juego = porId('juego');
+  const respuestas = contestados();
+  juego.inert = true;   // mientras viaja no se puede cambiar ni enviar dos veces
+  decir('Enviando. Puede tardar unos segundos.');
+  let recibido, motivo;
+  for (const comentario of repartir(respuestas.map(enUnaLinea))) {
+    ({ recibido, motivo } = await enviar({
+      ficha: '',
+      tipo: 'Le falta algo: género, artista…',   // letra por letra como en el receptor: si no, lo rechaza
+      comentario,
+      nombre: porId('nombre-generos').value.trim(),
+    }));
+    // Si falla a medias, se puede repetir entero: durante una hora, el receptor no apunta dos veces lo mismo
+    if (!recibido) break;
+  }
+  juego.inert = false;
+  if (!recibido) return decir('No se ha enviado. ' + (motivo ?? '') + ' Tus respuestas siguen aquí.');
+
+  apuntarHechos(respuestas.map(({ peli }) => peli.ficha));
+  decir('¡Gracias! Hemos recibido tus respuestas: ' + respuestas.length + '.');
+  // Lo que no se ha contestado sigue en la ronda siguiente: quizá ya se había empezado a investigar
+  ronda = ronda.filter(titulo => !estaContestado(titulo));
+  completarRonda();
+  posicion = 0;
+  numeroDeRonda++;
+  guardado = null;
+  versionMasAlta = -1;
+  guardarRonda();
+  porId('deshacer').hidden = true;
+  cerrarJuego('Seguir con otros títulos');
+};
+
+
+/* ---------- 2. El DVD sin título ---------- */
+
+porId('formulario-misterio').onsubmit = async evento => {
+  evento.preventDefault();
+  const formulario = porId('formulario-misterio');
+  const decirAqui = texto => { porId('estado-del-misterio').textContent = texto; };
+  formulario.inert = true;
+  decirAqui('Enviando. Puede tardar unos segundos.');
+  const { recibido, motivo } = await enviar({
+    ficha: FICHA_SIN_TITULO,
+    tipo: 'El título está mal escrito',
+    comentario: 'DVD SIN TÍTULO · ' + porId('respuesta').value.trim(),
+    nombre: porId('nombre-misterio').value.trim(),
+  });
+  formulario.inert = false;
+  if (recibido) formulario.reset();
+  decirAqui(recibido ? '¡Gracias! Lo comprobamos y le ponemos nombre.' : 'No se ha enviado. ' + (motivo ?? ''));
+};
+</script>
+</body>
+</html>

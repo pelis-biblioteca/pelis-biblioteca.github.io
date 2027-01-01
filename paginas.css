@@ -1,0 +1,136 @@
+/* ESTILOS de «Gracias» y «Cómo ayudar»
+   Los colores y la letra son los de la página principal (index.html): si cambian allí, cámbialos aquí.
+   La idea sigue siendo el videoclub: el muro es un estante. Cada persona es una película
+   con su lomo de color; cada hueco, una caja vacía que espera a alguien. */
+
+:root {
+  color-scheme: light dark;
+  --fondo:       light-dark(#fff, #1b1012);
+  --texto:       light-dark(#24110f, #fbeeea);
+  --texto-suave: light-dark(#6b4c48, #cbb0aa);
+  --rojo:        light-dark(#b3122b, #8e0f23);
+  --raya:        light-dark(#ecd9d4, #43292b);
+  --fondo-suave: light-dark(#fff1ec, #2a191b);
+  --azul:        light-dark(#1d3fd1, #a9bcff);
+}
+
+* { box-sizing: border-box; min-width: 0; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 17px/1.5 "Familjen Grotesk", system-ui, sans-serif;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--azul); }
+:focus-visible { outline: 3px solid var(--azul); outline-offset: 2px; }
+[hidden] { display: none !important; }
+.ancho { max-width: 860px; margin: auto; padding-inline: 16px; }
+
+/* --- Banda roja --- */
+header { background: var(--rojo); color: #fff; padding: 14px 0 24px; }
+header a { display: inline-flex; align-items: center; min-height: 44px; color: #fff; }
+header :focus-visible { outline-color: #fff; }
+h1 { font-size: clamp(30px, 7.6vw, 48px); line-height: 1.05; margin: 8px 0; text-wrap: balance; }
+header p { margin: 0; max-width: 52ch; font-size: 19px; }
+
+/* --- Apartados --- */
+section { padding: 32px 0; }
+section.suave { background: var(--fondo-suave); }
+h2 { font-size: 28px; line-height: 1.1; margin: 0 0 10px; text-wrap: balance; }
+h3 { font-size: 20px; line-height: 1.2; margin: 0 0 4px; }
+p { margin: 0 0 12px; max-width: 64ch; }
+.menor { color: var(--texto-suave); font-size: 16px; }
+
+/* --- El muro --- */
+.muro {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+}
+.muro li {
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 14px 28px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--lomo) 12px, var(--fondo-suave) 12px);
+}
+.muro p { margin: 0; }
+/* Un hueco no tiene lomo: solo el contorno de la caja que falta */
+.muro .hueco { padding-left: 16px; border: 2px dashed var(--texto-suave); background: none; }
+.muro .hueco a { display: inline-flex; align-items: center; min-height: 44px; margin-top: auto; font-weight: 600; }
+.muro .rato { color: var(--texto-suave); font-size: 15px; }
+
+/* --- Herramientas --- */
+dl { display: grid; gap: 16px; margin: 16px 0; }
+dt { font-weight: 700; }
+dd { margin: 0; }
+@media (min-width: 640px) { dl { grid-template-columns: 1fr 1fr; gap: 20px 32px; } }
+
+/* --- Botones y casillas --- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid var(--rojo);
+  border-radius: 10px;
+  background: none;
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;
+}
+.boton.principal { background: var(--rojo); color: #fff; }
+.boton:disabled { opacity: .55; cursor: default; }
+.fila { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+label { display: block; font-weight: 700; margin-bottom: 4px; }
+input[type=text] {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--texto-suave);
+  border-radius: 10px;
+  background: var(--fondo);
+}
+
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 12px;
+  border: 1.5px solid var(--texto-suave);
+  border-radius: 10px;
+  background: var(--fondo);
+  color: inherit;
+  font: inherit;
+  resize: vertical;
+}
+.opcional { color: var(--texto-suave); font-weight: 400; }
+
+/* --- El juego de los géneros --- */
+#pregunta label { margin-top: 16px; }
+#juego { margin-top: 18px; padding: 20px 16px; border: 1.5px solid var(--raya); border-radius: 12px; background: var(--fondo); }
+/* Arriba y a la derecha, donde se busca siempre la salida */
+#salir { float: right; min-height: 44px; margin: -6px 0 6px 12px; }
+#juego h3 { font-size: 24px; }
+fieldset { margin: 16px 0 0; padding: 0; border: 0; }
+legend { padding: 0; font-weight: 700; }
+.opciones { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.opciones button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1.5px solid var(--texto-suave);
+  border-radius: 22px;
+  background: none;
+}
+.opciones button[aria-pressed=true] { border-color: var(--rojo); background: var(--rojo); color: #fff; }
+#repaso { margin: 12px 0 18px; padding-left: 22px; }
+
+footer { padding: 24px 0 40px; border-top: 1px solid var(--raya); color: var(--texto-suave); font-size: 15px; }
