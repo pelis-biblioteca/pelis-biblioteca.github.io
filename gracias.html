@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<!--
+  GRACIAS · el muro y los créditos de Pelis de la biblioteca
+
+  No tiene programa: todo lo que se ve está escrito aquí. Para verla basta con abrirla con doble clic.
+  Comparte los estilos con «Cómo ayudar», en paginas.css.
+
+  PARA AÑADIR A ALGUIEN AL MURO
+    1. Comprueba que ha dicho que sí y con qué nombre quiere salir.
+    2. Copia un <li style="--lomo: …"> del muro y cambia el nombre, lo que hizo y el color del lomo.
+    3. Si ha llenado un hueco, quita ese hueco.
+  Se cuenta lo que hizo cada persona, no cuánto sabe ni cuánto tiempo le ha dedicado.
+  Si alguien pide salir, se borra su <li> y ya está: no hay que dar explicaciones.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gracias · Pelis de la biblioteca</title>
+<meta name="description" content="Quién ha ayudado a hacer Pelis de la biblioteca, de dónde salen los datos y con qué se ha hecho. Y un hueco para ti.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23b3122b'/%3E%3Cpath d='M12 9l11 7-11 7z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="paginas.css">
+</head>
+
+<body>
+<header>
+  <div class="ancho">
+    <a href="index.html">← Volver a las pelis</a>
+    <h1>Gracias</h1>
+    <p>Esta página se hace por gusto y es para todos. Aquí está quien ha puesto algo de su parte.</p>
+  </div>
+</header>
+
+<main>
+  <section aria-labelledby="el-muro">
+    <div class="ancho">
+      <h2 id="el-muro">El muro</h2>
+      <p>Cada caja cuenta lo que ha hecho alguien. Las vacías están esperando: elige la que te apetezca.</p>
+
+      <ul class="muro">
+        <li style="--lomo: #c2410c">
+          <h3>Jose-Julio</h3>
+          <p>Tuvo la idea, decide cómo es y cuida de la página.</p>
+        </li>
+
+        <!-- Los huecos: tareas sin dueño. Van de la más corta a la más larga -->
+        <li class="hueco">
+          <h3>Resuelve un misterio</h3>
+          <p>Tenemos un DVD sin título. Sabemos quién actúa. ¿Cuál es?</p>
+          <p class="rato">Un minuto</p>
+          <a href="ayudar.html#misterio">Este hueco es para ti</a>
+        </li>
+        <li class="hueco">
+          <h3>Di de qué va</h3>
+          <p>Hay títulos sin género, y así no se encuentran. Elige los que conozcas.</p>
+          <p class="rato">A tu ritmo</p>
+          <a href="ayudar.html#generos">Este hueco es para ti</a>
+        </li>
+        <li class="hueco">
+          <h3>Enséñasela a alguien</h3>
+          <p>A quien no se lleve bien con los ordenadores. Cuéntanos dónde se atasca.</p>
+          <p class="rato">Un café</p>
+          <a href="ayudar.html#probar">Este hueco es para ti</a>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="suave" aria-labelledby="la-formacion">
+    <div class="ancho">
+      <h2 id="la-formacion">A quien lo hizo posible</h2>
+      <p>Discatel le abrió a Jose-Julio la puerta de la inteligencia artificial. Después aprendió con Somos F5 y en el bootcamp de Factoría F5, que además le ha cedido el portátil con el que se hace todo esto.</p>
+      <p>Gracias también a Fundación Grupo SIFU.</p>
+      <p>A sus compis: los de la P6, la P5 y la P7, y todos los demás con los que ha aprendido por el camino.</p>
+      <p>A los grupos y personas de los «Buenos días».</p>
+      <p>Y a EMJJL y MR, porque esta página empezó siendo un regalo de Navidad para ellos.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="los-datos">
+    <div class="ancho">
+      <h2 id="los-datos">A las bibliotecas</h2>
+      <p>Sin quienes compran, catalogan y prestan cada DVD, aquí no habría nada que buscar.</p>
+      <p>Los datos son de la Comunidad de Madrid: el <a href="https://datos.comunidad.madrid/dataset/catalogo_bibliografico_completo">catálogo bibliográfico</a>, en datos abiertos, con licencia <a href="https://creativecommons.org/licenses/by/4.0/deed.es">CC BY 4.0</a>, y el <a href="https://gestiona3.madrid.org/biblio_publicas/">catálogo en línea</a> de sus bibliotecas públicas.</p>
+      <p>Están adaptados: se han juntado las ediciones de cada obra y corregido títulos y nombres. Esta no es una página oficial. Si algo está mal, el error es nuestro.</p>
+    </div>
+  </section>
+
+  <section class="suave" aria-labelledby="las-herramientas">
+    <div class="ancho">
+      <h2 id="las-herramientas">A quien hizo las herramientas</h2>
+      <p>Muchas son gratuitas, y detrás de varias hay gente que también trabaja por gusto.</p>
+      <dl>
+        <div>
+          <dt>Para la página</dt>
+          <dd>GitHub y GitHub Pages, Git, Git Bash y GitHub CLI. La letra es Familjen Grotesk, servida por Google Fonts.</dd>
+        </div>
+        <div>
+          <dt>Para los datos</dt>
+          <dd>Python. El catálogo de las bibliotecas funciona con absysNET, de Baratz, y usa el formato MARC 21.</dd>
+        </div>
+        <div>
+          <dt>Para recibir los avisos</dt>
+          <dd>Google Apps Script y Hojas de cálculo de Google.</dd>
+        </div>
+        <div>
+          <dt>Para probarla</dt>
+          <dd>Firefox, Chromium, Playwright y axe-core, que revisa la accesibilidad.</dd>
+        </div>
+        <div>
+          <dt>Para escribir y apuntar</dt>
+          <dd>Notepad++, Word de Microsoft 365 y PDF24. Para leer los apuntes, Markdown Viewer y Markdown Viewer Webext. La letra es Cascadia Mono.</dd>
+        </div>
+        <div>
+          <dt>Para hablarlo y compartirlo</dt>
+          <dd>WhatsApp, Telegram, Discord y Thunderbird.</dd>
+        </div>
+        <div>
+          <dt>El ordenador</dt>
+          <dd>El portátil de Factoría F5: sin él, nada habría sido posible. Con Windows 11, Microsoft Edge, Windows Terminal, Total Commander, Everything y la conexión de DIGI.</dd>
+        </div>
+        <div>
+          <dt>Para pensar y programar</dt>
+          <dd>Gemini, de Google, que preparó las primeras listas de artistas y ayuda a preparar las consultas. Claude, de Anthropic, que ha escrito casi todo el código, y Claude in Chrome. Las ideas y las decisiones son de Jose-Julio.</dd>
+        </div>
+      </dl>
+    </div>
+  </section>
+
+  <section aria-labelledby="salir-en-el-muro">
+    <div class="ancho">
+      <h2 id="salir-en-el-muro">Sobre los nombres</h2>
+      <p>En el muro solo está quien ha querido, con el nombre o apodo que ha elegido. Si quieres que te quitemos, dínoslo con «Avísanos», al final de la <a href="index.html">página principal</a>.</p>
+      <p>Y si usas la página sin más, gracias también. Para eso está.</p>
+      <div class="fila"><a class="boton principal" href="ayudar.html">Cómo ayudar</a></div>
+    </div>
+  </section>
+</main>
+</body>
+</html>

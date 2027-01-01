@@ -9,6 +9,9 @@
     portada.json   unas pocas películas conocidas, para que se vea algo nada más abrir
     pelis.json     las películas, una por línea
     series.json, cortos.json y escena.json   los demás tipos. Cada uno se descarga solo si alguien lo toca
+    gracias.html   el muro de agradecimientos y los créditos
+    ayudar.html    tareas pequeñas para quien quiera echar una mano
+    paginas.css    los estilos de esas dos
 
   No hay que instalar ni compilar nada. Para probarla en el ordenador, desde esta carpeta:
     python -m http.server
@@ -393,6 +396,20 @@ dialog .botones .principal { flex: 1 0 100%; background: var(--rojo); color: #ff
 
 /* --- Cómo llevársela y pie de página --- */
 section { margin-top: 36px; padding: 32px 0 40px; background: var(--fondo-suave); }
+/* El muro va sobre el fondo normal, para que no parezca parte de «cómo me lo llevo» */
+#gracias { margin-top: 0; padding-bottom: 12px; background: none; }
+#gracias p { margin: 0 0 16px; max-width: 60ch; }
+#gracias a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 18px;
+  border: 1.5px solid var(--rojo);
+  border-radius: 10px;
+  color: var(--texto);
+  font-weight: 600;
+  text-decoration: none;
+}
 section h2 { font-size: 28px; line-height: 1.1; margin: 0 0 12px; }
 dl { display: grid; gap: 14px; margin: 0; }
 dt { font-weight: 700; }
@@ -522,6 +539,14 @@ section a, footer a { color: var(--azul); }
         <dd>Pregunta en tu biblioteca por el «Préstamo Intercentros»: la piden a otra por ti.</dd>
       </div>
     </dl>
+  </div>
+</section>
+
+<section id="gracias" aria-labelledby="gracias-rotulo">
+  <div class="ancho">
+    <h2 id="gracias-rotulo">Gracias, y un hueco para ti</h2>
+    <p>Esta página se hace por gusto y entre varios. Mira quién la ha hecho posible y, si te apetece, échanos una mano: hay tareas pequeñas y no hace falta registrarse.</p>
+    <a href="gracias.html">Ver el muro</a>
   </div>
 </section>
 

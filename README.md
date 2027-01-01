@@ -29,6 +29,12 @@ Toca «Avisar de un error» en la película, o «Avísanos» al final de la pág
 
 Lo que escribas se guarda en tu dispositivo. También puedes guardarlo como texto, retocarlo y volver a abrirlo. Los avisos se revisan de vez en cuando y no se contestan.
 
+## Gracias, y cómo ayudar
+
+[Gracias](https://pelis-biblioteca.github.io/gracias.html) cuenta quién ha hecho posible la página, de dónde salen los datos y con qué se ha hecho.
+
+En [Cómo ayudar](https://pelis-biblioteca.github.io/ayudar.html) hay tareas pequeñas, como decir de qué va un título que nos llegó sin género. Se puede ir y volver, guardar el trabajo en texto y seguir otro día. Si quieres, tu nombre sale en el muro.
+
 ## Qué hay
 
 - 23.810 películas, 3.025 series, 701 cortos y 1.135 obras de teatro, óperas y conciertos.
@@ -48,6 +54,8 @@ No es una página oficial de la Comunidad de Madrid y puede tener algún error.
 | --- | --- |
 | La página | https://pelis-biblioteca.github.io |
 | La guía fácil | https://pelis-biblioteca.github.io/guia.pdf |
+| Gracias | https://pelis-biblioteca.github.io/gracias.html |
+| Cómo ayudar | https://pelis-biblioteca.github.io/ayudar.html |
 | Este README y todos los archivos | https://github.com/pelis-biblioteca/pelis-biblioteca.github.io |
 
 ## Archivos
@@ -60,6 +68,9 @@ No es una página oficial de la Comunidad de Madrid y puede tener algún error.
 | [`series.json`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/series.json) | Las series |
 | [`cortos.json`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/cortos.json) | Los cortos |
 | [`escena.json`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/escena.json) | Teatro, ópera, danza y conciertos |
+| [`gracias.html`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/gracias.html) | El muro y los créditos |
+| [`ayudar.html`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/ayudar.html) | Las tareas para ayudar |
+| [`paginas.css`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/paginas.css) | Los estilos de esas dos páginas |
 | [`portada.png`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/portada.png) | La imagen que sale al compartir el enlace |
 | [`guia.pdf`](https://github.com/pelis-biblioteca/pelis-biblioteca.github.io/blob/main/guia.pdf) | La guía fácil |
 
